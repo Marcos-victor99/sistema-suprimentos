@@ -186,3 +186,6 @@ playwright/.cache/
 
 # Local development
 .local/
+
+# MCP Configuration (contains sensitive tokens)
+.mcp.json

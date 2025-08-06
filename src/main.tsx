@@ -3,9 +3,10 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
 import { AppProviders } from '@/app/providers/AppProviders'
-import { Router } from '@/app/router/Router'
+import { AppRouter } from '@/routing/AppRouter'
 
 import '@/globals.css'
+import '@/design-system/styles/themes.css'
 
 // Remove loading fallback
 const loadingElement = document.getElementById('loading-fallback')
@@ -17,7 +18,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <AppProviders>
-        <Router />
+        <AppRouter />
       </AppProviders>
     </BrowserRouter>
   </React.StrictMode>

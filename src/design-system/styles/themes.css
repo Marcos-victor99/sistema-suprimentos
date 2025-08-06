@@ -1,0 +1,299 @@
+/**
+ * Themes CSS - Variáveis CSS para temas dinâmicos
+ * Aplicado automaticamente pelo ThemeProvider
+ */
+
+/* Base CSS Variables - serão sobrescritas pelo ThemeProvider */
+:root {
+  /* Primary colors */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+  
+  /* Secondary colors */
+  --color-secondary-50: #f0fdf4;
+  --color-secondary-500: #22c55e;
+  --color-secondary-600: #16a34a;
+  --color-secondary-700: #15803d;
+  
+  /* Neutral colors */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+  
+  /* Spacing */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  
+  /* Border radius */
+  --radius-sm: 0.125rem;
+  --radius-DEFAULT: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-DEFAULT: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  
+  /* Typography */
+  --font-family-sans: Inter, system-ui, sans-serif;
+}
+
+/* Tema Público - aplicado via body.theme-public */
+.theme-public {
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-secondary-500: #22c55e;
+  --color-secondary-600: #16a34a;
+  
+  /* Background gradiente acolhedor */
+  --background-gradient: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+  --card-gradient: linear-gradient(145deg, #ffffff 0%, #f9fafb 100%);
+  
+  /* Espaçamento generoso */
+  --content-padding: var(--spacing-6);
+  --button-padding: var(--spacing-3) var(--spacing-6);
+  
+  /* Bordas suaves */
+  --border-radius-default: var(--radius-xl);
+  --border-radius-button: var(--radius-lg);
+  
+  /* Sombras mais pronunciadas */
+  --shadow-card: var(--shadow-md);
+  --shadow-button: var(--shadow-md);
+}
+
+/* Tema Corporativo - aplicado via body.theme-buyer */
+.theme-buyer {
+  --color-primary-500: #64748b;
+  --color-primary-600: #475569;
+  --color-primary-700: #334155;
+  --color-secondary-500: #2563eb;
+  --color-secondary-600: #1d4ed8;
+  
+  /* Background neutro */
+  --background-color: #f8fafc;
+  --card-background: #ffffff;
+  --sidebar-background: #1e293b;
+  --header-background: #ffffff;
+  
+  /* Espaçamento compacto */
+  --content-padding: var(--spacing-6);
+  --button-padding: var(--spacing-2) var(--spacing-4);
+  
+  /* Bordas discretas */
+  --border-radius-default: var(--radius-lg);
+  --border-radius-button: var(--radius-md);
+  
+  /* Sombras sutis */
+  --shadow-card: var(--shadow-sm);
+  --shadow-button: var(--shadow-sm);
+}
+
+/* Utility classes usando as variáveis CSS */
+
+/* Backgrounds */
+.bg-theme-primary { background-color: var(--color-primary-500); }
+.bg-theme-primary-hover:hover { background-color: var(--color-primary-600); }
+.bg-theme-secondary { background-color: var(--color-secondary-500); }
+.bg-theme-card { background-color: var(--card-background); }
+
+/* Text colors */
+.text-theme-primary { color: var(--color-primary-500); }
+.text-theme-secondary { color: var(--color-secondary-500); }
+.text-theme-muted { color: var(--color-neutral-600); }
+
+/* Borders */
+.border-theme { border-color: var(--color-neutral-300); }
+.border-theme-primary { border-color: var(--color-primary-500); }
+
+/* Shadows */
+.shadow-theme-card { box-shadow: var(--shadow-card); }
+.shadow-theme-button { box-shadow: var(--shadow-button); }
+
+/* Border radius */
+.rounded-theme { border-radius: var(--border-radius-default); }
+.rounded-theme-button { border-radius: var(--border-radius-button); }
+
+/* Components específicos por tema */
+
+/* Botões temáticos */
+.btn-theme-primary {
+  background-color: var(--color-primary-500);
+  color: white;
+  padding: var(--button-padding);
+  border-radius: var(--border-radius-button);
+  box-shadow: var(--shadow-button);
+  font-weight: 600;
+  transition: background-color 200ms ease;
+}
+
+.btn-theme-primary:hover {
+  background-color: var(--color-primary-600);
+}
+
+.btn-theme-secondary {
+  background-color: transparent;
+  color: var(--color-primary-600);
+  border: 1px solid var(--color-neutral-300);
+  padding: var(--button-padding);
+  border-radius: var(--border-radius-button);
+  transition: all 200ms ease;
+}
+
+.btn-theme-secondary:hover {
+  background-color: var(--color-neutral-100);
+  border-color: var(--color-primary-500);
+}
+
+/* Cards temáticos */
+.card-theme {
+  background-color: var(--card-background);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--border-radius-default);
+  box-shadow: var(--shadow-card);
+  padding: var(--content-padding);
+}
+
+/* Inputs temáticos */
+.input-theme {
+  background-color: white;
+  border: 2px solid var(--color-neutral-300);
+  border-radius: var(--border-radius-default);
+  padding: var(--spacing-3) var(--spacing-4);
+  transition: border-color 200ms ease;
+}
+
+.input-theme:focus {
+  outline: none;
+  border-color: var(--color-primary-500);
+}
+
+/* Layout específico para cada tema */
+
+/* Layout público - mais espaçoso */
+.theme-public .layout-public {
+  min-height: 100vh;
+  background: var(--background-gradient);
+}
+
+.theme-public .container-public {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-6);
+}
+
+/* Layout compradores - compacto e funcional */
+.theme-buyer .layout-buyer {
+  min-height: 100vh;
+  background-color: var(--background-color);
+}
+
+.theme-buyer .sidebar-buyer {
+  width: 256px;
+  background-color: var(--sidebar-background);
+  color: white;
+}
+
+.theme-buyer .header-buyer {
+  height: 64px;
+  background-color: var(--header-background);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.theme-buyer .content-buyer {
+  padding: var(--content-padding);
+  max-width: 1400px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .theme-public {
+    --content-padding: var(--spacing-4);
+    --button-padding: var(--spacing-2) var(--spacing-4);
+  }
+  
+  .theme-buyer {
+    --content-padding: var(--spacing-4);
+  }
+  
+  .theme-buyer .sidebar-buyer {
+    width: 64px;
+  }
+}
+
+/* Dark mode support (futuro) */
+@media (prefers-color-scheme: dark) {
+  .theme-buyer {
+    --background-color: #0f172a;
+    --card-background: #1e293b;
+    --color-neutral-100: #334155;
+    --color-neutral-200: #475569;
+  }
+}
+
+/* Animações temáticas */
+.animate-theme-fade-in {
+  animation: themesFadeIn 300ms ease-out forwards;
+}
+
+.animate-theme-slide-up {
+  animation: themesSlideUp 400ms ease-out forwards;
+}
+
+@keyframes themesFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes themesSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Print styles */
+@media print {
+  .theme-public,
+  .theme-buyer {
+    --background-color: white;
+    --card-background: white;
+    --shadow-card: none;
+    --shadow-button: none;
+  }
+}

@@ -413,6 +413,176 @@ const permissoes = {
 };
 ```
 
+## Histórico de Correções Técnicas
+
+### 🔧 **Correção: Erro de Resolução de Imports (06/08/2025)**
+
+#### **Problema Identificado**
+- **Branch**: `fix/import-resolution-error`
+- **Erro**: `[plugin:vite:import-analysis] Failed to resolve import "@/domains/public-portal/pages/TrackingPage"`
+- **Sintoma**: Erro 500 Internal Server Error bloqueando carregamento completo da aplicação
+- **Causa**: Imports referenciando arquivos inexistentes em estrutura de pastas não criada
+
+#### **Diagnóstico Realizado**
+```bash
+# Erro original detectado via Playwright MCP
+ERROR: Failed to resolve import "@/domains/public-portal/pages/TrackingPage" 
+FROM: src/routing/PublicRoutes.tsx:19:45
+
+# Arquivos que EXISTIAM: /src/pages/public/
+✅ TrackingPage.tsx
+✅ SolicitarPage.tsx  
+✅ PublicSolicitationPage.tsx
+✅ NotFoundPage.tsx
+
+# Arquivos que NÃO EXISTIAM mas estavam sendo importados:
+❌ @/domains/public-portal/pages/TrackingPage
+❌ @/domains/public-portal/pages/AboutPage
+❌ @/domains/public-portal/pages/ContactPage  
+❌ @/domains/public-portal/pages/HelpPage
+❌ @/domains/public-portal/pages/PrivacyPage
+❌ @/domains/public-portal/pages/TermsPage
+```
+
+#### **Soluções Implementadas**
+
+**1. Correção de Imports - PublicRoutes.tsx**
+```typescript
+// ANTES (Incorreto - caminho inexistente)
+const TrackingPage = React.lazy(() => import('@/domains/public-portal/pages/TrackingPage'))
+const AboutPage = React.lazy(() => import('@/domains/public-portal/pages/AboutPage'))
+
+// DEPOIS (Correto - caminho real)
+const TrackingPage = React.lazy(() => import('@/pages/public/TrackingPage'))
+const AboutPage = React.lazy(() => import('@/pages/public/AboutPage'))
+```
+
+**2. Correção de Imports - BuyerRoutes.tsx**
+```typescript
+// Mapeamento de imports não-existentes para páginas existentes
+const SolicitationsManagement = React.lazy(() => import('@/pages/private/SolicitationsPage'))
+const ApprovalsQueue = React.lazy(() => import('@/pages/private/ApprovalsPage'))
+const OrdersManagement = React.lazy(() => import('@/pages/private/OrdersPage'))
+const SuppliersManagement = React.lazy(() => import('@/pages/private/RegistryPage'))
+const ReportsAndAnalytics = React.lazy(() => import('@/pages/private/ReportsPage'))
+```
+
+**3. Páginas Públicas Criadas (5 arquivos)**
+
+**📄 AboutPage.tsx** - Página Institucional
+- Seções: Missão, Funcionalidades, Tecnologia, CTA
+- Componentes: FeatureCard, gradientes, layout responsivo
+- Navegação: Links para Solicitação e Contato
+
+**📞 ContactPage.tsx** - Central de Contato  
+- Formulário completo com validação
+- Informações de contato (telefone, email, endereço, WhatsApp)
+- Estados: loading, success, error handling
+- Links rápidos para FAQ e rastreamento
+
+**❓ HelpPage.tsx** - Central de Ajuda/FAQ
+- Sistema de busca e filtro por categoria  
+- 10 perguntas frequentes com respostas expandíveis
+- Ações rápidas (nova solicitação, rastreamento, contato)
+- Tags interativas para navegação
+
+**🔒 PrivacyPage.tsx** - Política de Privacidade
+- Conformidade total com LGPD
+- 11 seções detalhadas (coleta, tratamento, direitos, etc.)
+- Informações de contato do DPO (Data Protection Officer)
+- Medidas técnicas e organizacionais de segurança
+
+**📋 TermsPage.tsx** - Termos de Uso  
+- 12 seções legais completas
+- Definições claras de responsabilidades
+- Usos permitidos vs. proibidos
+- Compliance com legislação brasileira
+
+#### **Padrões Técnicos Implementados**
+```typescript
+// Estrutura padrão utilizada em todas as páginas
+interface PageStructure {
+  // Imports padronizados
+  imports: [
+    'React',
+    'useThemeClasses from @/design-system/theme-provider/ThemeProvider',
+    'Button from @/shared/components/atoms/Button',
+    'FeatureCard from @/components/public/ConversionOptimizedComponents'
+  ];
+  
+  // Layout responsivo
+  layout: 'container-public + max-width constraints';
+  
+  // Styling
+  styling: 'Tailwind CSS + classes dinâmicas + gradientes';
+  
+  // Navegação  
+  navigation: 'window.location.href programática';
+  
+  // Estados (quando aplicável)
+  states: 'useState + useEffect para interações';
+}
+```
+
+#### **Validação Pós-Correção**
+- **✅ Status**: Aplicação carregando normalmente  
+- **✅ Imports**: Todos os imports resolvidos corretamente
+- **✅ Rotas públicas**: Todas funcionais (/sobre, /contato, /ajuda, /privacidade, /termos)
+- **✅ Console**: Apenas warning menor sobre 'useAuthErrorTracking' (não crítico)
+- **✅ Performance**: Carregamento otimizado com lazy loading
+- **✅ Responsividade**: Layout adaptativo para mobile/desktop
+- **✅ Acessibilidade**: Estrutura semântica e navegação por teclado
+
+#### **Lições Aprendidas**
+
+**1. Validação de Estrutura**
+```bash
+# Sempre verificar arquivos existentes antes de importar
+ls -la /src/pages/public/
+ls -la /src/domains/buyer-dashboard/pages/
+```
+
+**2. Mapeamento Correto**  
+```typescript
+// Usar caminhos reais, não ideais
+import('@/pages/public/AboutPage')     // ✅ Existe
+import('@/domains/public-portal/...')  // ❌ Não existe
+```
+
+**3. Debug com Playwright MCP**
+```javascript
+// Ferramenta valiosa para diagnóstico em tempo real
+await page.goto('http://localhost:8081/')
+// Captura erros de console e estado da página
+```
+
+**4. Documentação de Correções**
+- Registrar origem do problema 
+- Documentar solução aplicada
+- Manter histórico para referência futura
+- Incluir validação pós-correção
+
+#### **Arquivos Modificados**
+```
+src/routing/PublicRoutes.tsx    # Correção de 6 imports
+src/routing/BuyerRoutes.tsx     # Correção de 11 imports  
+src/pages/public/AboutPage.tsx       # Novo arquivo
+src/pages/public/ContactPage.tsx     # Novo arquivo
+src/pages/public/HelpPage.tsx        # Novo arquivo  
+src/pages/public/PrivacyPage.tsx     # Novo arquivo
+src/pages/public/TermsPage.tsx       # Novo arquivo
+CLAUDE.md                            # Documentação atualizada
+```
+
+#### **Próximas Melhorias Sugeridas**
+1. **Implementar testes**: Unit tests para as páginas criadas
+2. **SEO otimizado**: Meta tags e structured data
+3. **Internacionalização**: Suporte a múltiplos idiomas  
+4. **Analytics**: Tracking de interações do usuário
+5. **Performance**: Code splitting mais granular
+
+---
+
 ## Instruções Específicas para Claude
 
 ### Preferências de Idioma
