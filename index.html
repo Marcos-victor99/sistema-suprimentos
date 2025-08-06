@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistema de Compras e Suprimentos - Plataforma completa para gestão de solicitações, aprovações e pedidos de compra" />
+    <meta name="keywords" content="sistema de compras, suprimentos, procurement, solicitações, aprovações, pedidos" />
+    <meta name="author" content="Sistema de Suprimentos" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sistema de Compras e Suprimentos" />
+    <meta property="og:description" content="Plataforma completa para gestão de solicitações, aprovações e pedidos de compra" />
+    <meta property="og:image" content="/og-image.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="Sistema de Compras e Suprimentos" />
+    <meta property="twitter:description" content="Plataforma completa para gestão de solicitações, aprovações e pedidos de compra" />
+    <meta property="twitter:image" content="/og-image.png" />
+    
+    <!-- Preload critical fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <!-- Theme color -->
+    <meta name="theme-color" content="#3b82f6" />
+    
+    <title>Sistema de Compras e Suprimentos</title>
+  </head>
+  <body>
+    <noscript>
+      <div style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f9fafb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        padding: 2rem;
+      ">
+        <div>
+          <h1 style="color: #111827; font-size: 1.5rem; margin-bottom: 1rem;">
+            JavaScript é necessário
+          </h1>
+          <p style="color: #6b7280; font-size: 1rem;">
+            Este aplicativo requer JavaScript para funcionar. Por favor, habilite JavaScript em seu navegador.
+          </p>
+        </div>
+      </div>
+    </noscript>
+    
+    <div id="root"></div>
+    
+    <!-- Loading fallback -->
+    <div id="loading-fallback" style="
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Inter, system-ui, sans-serif;
+      z-index: 9999;
+    ">
+      <div style="text-align: center;">
+        <div style="
+          width: 40px;
+          height: 40px;
+          border: 4px solid #e5e7eb;
+          border-top: 4px solid #3b82f6;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+          margin: 0 auto 1rem;
+        "></div>
+        <p style="color: #6b7280; font-size: 0.875rem;">
+          Carregando Sistema de Compras...
+        </p>
+      </div>
+    </div>
+    
+    <style>
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      #loading-fallback {
+        opacity: 1;
+        transition: opacity 0.3s ease-out;
+      }
+      
+      #loading-fallback.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+    
+    <script>
+      // Remove loading fallback when React app loads
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const loadingEl = document.getElementById('loading-fallback');
+          if (loadingEl) {
+            loadingEl.classList.add('hidden');
+            setTimeout(() => loadingEl.remove(), 300);
+          }
+        }, 500);
+      });
+    </script>
+    
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

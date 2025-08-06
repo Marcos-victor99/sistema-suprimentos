@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  /* Estilos customizados para o sistema de compras */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-muted;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/20 rounded-md;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/40;
+  }
+  
+  /* Estilos para formulários */
+  .form-section {
+    @apply space-y-6 p-6 bg-card border border-border rounded-lg;
+  }
+  
+  .form-section-title {
+    @apply text-lg font-semibold text-foreground mb-4 pb-2 border-b border-border;
+  }
+  
+  /* Estilos para status badges */
+  .status-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .status-badge.pending {
+    @apply bg-status-pending/10 text-status-pending border border-status-pending/20;
+  }
+  
+  .status-badge.approved {
+    @apply bg-status-approved/10 text-status-approved border border-status-approved/20;
+  }
+  
+  .status-badge.rejected {
+    @apply bg-status-rejected/10 text-status-rejected border border-status-rejected/20;
+  }
+  
+  .status-badge.completed {
+    @apply bg-status-completed/10 text-status-completed border border-status-completed/20;
+  }
+  
+  /* Estilos para prioridades */
+  .priority-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .priority-badge.low {
+    @apply bg-priority-low/10 text-priority-low border border-priority-low/20;
+  }
+  
+  .priority-badge.medium {
+    @apply bg-priority-medium/10 text-priority-medium border border-priority-medium/20;
+  }
+  
+  .priority-badge.high {
+    @apply bg-priority-high/10 text-priority-high border border-priority-high/20;
+  }
+  
+  .priority-badge.urgent {
+    @apply bg-priority-urgent/10 text-priority-urgent border border-priority-urgent/20;
+  }
+  
+  /* Animações customizadas */
+  .fade-in {
+    animation: fade-in 0.2s ease-out;
+  }
+  
+  .slide-in {
+    animation: slide-in-from-bottom 0.3s ease-out;
+  }
+  
+  /* Utilitários para loading states */
+  .pulse-subtle {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  /* Estilos para drag and drop */
+  .drag-over {
+    @apply border-2 border-dashed border-primary bg-primary/5;
+  }
+  
+  /* Estilos para tabelas responsivas */
+  .table-responsive {
+    @apply overflow-x-auto scrollbar-thin;
+  }
+  
+  .table-responsive table {
+    @apply min-w-full;
+  }
+  
+  /* Focus states personalizados */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
+  }
+}
