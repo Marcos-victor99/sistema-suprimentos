@@ -3,9 +3,10 @@
  * Verifica se o usuário está autenticado e tem perfil de comprador ou admin
  */
 
-import React, { ReactNode, useEffect } from 'react'
+import React, { ReactNode, useEffect, useState, useCallback } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/lib/auth'
+import LoadingWithTimeout from '@/shared/components/LoadingWithTimeout'
 
 interface BuyerGuardProps {
   children: ReactNode
@@ -17,8 +18,9 @@ interface BuyerGuardProps {
  * Permite acesso para usuários com papel 'comprador' ou 'admin'
  */
 export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
-  const { user, isAuthenticated, isInitialized, isLoading } = useAuth()
+  const { user, isAuthenticated, isInitialized, isLoading, retry } = useAuth()
   const location = useLocation()
+  const [loadingAttempts, setLoadingAttempts] = useState(0)
   
   // Log de auditoria para tentativas de acesso
   useEffect(() => {
@@ -33,14 +35,45 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
     }
   }, [isAuthenticated, isInitialized, isLoading, user, location.pathname])
   
-  // Ainda carregando - mostrar loading
+  // Callback para retry quando há timeout
+  const handleRetry = useCallback(() => {
+    console.log('[BuyerGuard] Tentativa de retry - reinicializando autenticação...')
+    setLoadingAttempts(prev => prev + 1)
+    
+    // Tentar reinicializar o sistema de autenticação
+    if (retry && typeof retry === 'function') {
+      retry()
+    } else {
+      // Fallback: recarregar a página se retry não estiver disponível
+      console.log('[BuyerGuard] Método retry não disponível - recarregando página')
+      window.location.reload()
+    }
+  }, [retry])
+
+  // Callback para quando ocorre timeout
+  const handleTimeout = useCallback(() => {
+    console.warn('[BuyerGuard] Timeout na verificação de permissões', {
+      attempts: loadingAttempts,
+      location: location.pathname,
+      isLoading,
+      isInitialized
+    })
+  }, [loadingAttempts, location.pathname, isLoading, isInitialized])
+
+  // Ainda carregando - mostrar loading com timeout e retry
   if (isLoading || !isInitialized) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
-          <p className="text-gray-600">Verificando permissões...</p>
-        </div>
+      <div className="min-h-screen bg-gray-50">
+        <LoadingWithTimeout
+          message="Verificando permissões de acesso..."
+          timeout={10000} // 10 segundos
+          onTimeout={handleTimeout}
+          onRetry={handleRetry}
+          showProgress={true}
+          showRetryButton={true}
+          isActive={true}
+          className="min-h-screen"
+        />
       </div>
     )
   }

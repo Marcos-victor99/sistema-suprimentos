@@ -8,6 +8,7 @@ import React from 'react'
 // Core guards
 export { BuyerGuard, useBuyerPermissions } from './BuyerGuard'
 export { AdminGuard, useAdminPermissions, withAdminAccess, AdminOnly } from './AdminGuard'
+export { AuthGuard } from './AuthGuard'
 
 // Advanced guards
 export { 

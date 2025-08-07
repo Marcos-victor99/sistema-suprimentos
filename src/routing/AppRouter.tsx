@@ -4,11 +4,14 @@
  */
 
 import React, { Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
 // Routers específicos
 import { PublicRoutes } from './PublicRoutes'
 import { BuyerRoutes } from './BuyerRoutes'
+
+// Guards
+import { AuthGuard } from './guards/AuthGuard'
 
 // Utilitários de rota
 import { isPublicRoute, isBuyerRoute, getCurrentAreaType, getAreaBaseUrl } from '@/shared/utils/route-utils'
@@ -42,17 +45,25 @@ function GlobalLoadingFallback() {
 function RouteDetector() {
   const location = useLocation()
   
+  // Debug: log da detecção de rota
+  console.log('🔍 RouteDetector - Pathname:', location.pathname)
+  console.log('🔍 isBuyerRoute:', isBuyerRoute(location.pathname))
+  console.log('🔍 isPublicRoute:', isPublicRoute(location.pathname))
+  
   // Detectar se é rota de comprador
   if (isBuyerRoute(location.pathname)) {
+    console.log('✅ Direcionando para BuyerRoutes')
     return <BuyerRoutes />
   }
   
   // Detectar se é rota pública
   if (isPublicRoute(location.pathname)) {
+    console.log('✅ Direcionando para PublicRoutes')
     return <PublicRoutes />
   }
   
   // Fallback para rotas desconhecidas - tentar rota pública primeiro
+  console.log('⚠️ Rota desconhecida - usando PublicRoutes como fallback')
   return <PublicRoutes />
 }
 
@@ -116,7 +127,27 @@ export function AppRouter() {
   return (
     <ErrorBoundary fallback={RouterErrorFallback}>
       <Suspense fallback={<GlobalLoadingFallback />}>
-        <RouteDetector />
+        <Routes>
+          {/* Rota raiz com AuthGuard - FORÇA redirecionamento para login */}
+          <Route 
+            path="/" 
+            element={
+              <AuthGuard>
+                <div>Redirecionando para login...</div>
+              </AuthGuard>
+            } 
+          />
+          
+          {/* Rotas de login STANDALONE - completamente independentes */}
+          <Route path="/login" element={<Navigate to="/login/comprador" replace />} />
+          <Route 
+            path="/login/comprador" 
+            element={React.createElement(React.lazy(() => import('@/pages/private/StandaloneLoginPage')))}
+          />
+          
+          {/* Sistema de detecção automática para outras rotas */}
+          <Route path="*" element={<RouteDetector />} />
+        </Routes>
       </Suspense>
     </ErrorBoundary>
   )

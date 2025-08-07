@@ -1,6 +1,17 @@
 /**
- * Página de Login dos Compradores - Interface Profissional
+ * Página de Login dos Compradores - Interface Profissional (VERSÃO LEGADA)
  * Design corporativo otimizado para produtividade
+ * 
+ * @deprecated Esta é a versão legada. Use CompradoresLoginPageEnhanced.tsx
+ * para melhor segurança, validação e UX. Mantida apenas para compatibilidade.
+ * 
+ * DIFERENÇAS DA VERSÃO ENHANCED:
+ * - ❌ Sem validação Zod em tempo real
+ * - ❌ Sem animações Framer Motion 
+ * - ❌ Sem indicador de força de senha
+ * - ❌ Sem loading states avançados
+ * - ❌ Sem proteção contra rate limiting visual
+ * - ✅ Usa UnifiedAuthService (via compatibilidade)
  */
 
 import React, { useState } from 'react'
@@ -9,7 +20,7 @@ import { useTheme, useThemeClasses } from '@/design-system/theme-provider/ThemeP
 import { Button } from '@/shared/components/atoms/Button'
 import { Input } from '@/shared/components/atoms/Input'
 import { useAuth } from '@/features/auth/hooks/useAuth'
-import { AuthService } from '@/shared/lib/authService'
+import { AuthService } from '@/lib/auth' // Versão unificada com compatibilidade retroativa
 
 // Tipos
 interface LoginFormData {

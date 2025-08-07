@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Suprimentos</title>
+    <meta name="description" content="Sistema de Suprimentos - Portal de acesso seguro para gestão de compras empresariais">
+    <meta name="keywords" content="suprimentos, compras, gestão, empresarial, login">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== SISTEMA DE DESIGN MODERNO ===== */
+        :root {
+            /* Brand Colors */
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            
+            /* Secondary & Neutral */
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            
+            /* Status Colors */
+            --success-50: #f0fdf4;
+            --success-500: #22c55e;
+            --error-50: #fef2f2;
+            --error-200: #fecaca;
+            --error-500: #ef4444;
+            --error-700: #b91c1c;
+            --warning-50: #fffbeb;
+            --warning-500: #f59e0b;
+            
+            /* Typography */
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 1rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --text-2xl: 1.5rem;
+            --text-3xl: 1.875rem;
+            
+            /* Spacing Scale */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-12: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            
+            /* Animations */
+            --transition-fast: 0.15s ease-out;
+            --transition-normal: 0.25s ease-out;
+            --transition-slow: 0.35s ease-out;
+        }
+
+        /* ===== RESET E BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(135deg, 
+                var(--primary-500) 0%, 
+                var(--primary-600) 50%,
+                var(--primary-700) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-4);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-3);
+            margin: 0 auto var(--space-6);
+            padding: var(--space-4);
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            border-radius: var(--radius-lg);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: transform var(--transition-normal);
+        }
+        
+        .logo:hover { transform: translateY(-2px); }
+        
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        
+        .title {
+            text-align: center;
+            color: #1f2937;
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 2rem;
+        }
+        
+        .demo-credentials {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .demo-title {
+            color: #1e40af;
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .demo-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 0.5rem;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: background-color 0.2s;
+        }
+        
+        .demo-button:hover {
+            background: #f9fafb;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .label {
+            display: block;
+            color: #374151;
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            background: #2563eb;
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid white;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .footer strong {
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo SVG Profissional -->
+        <div class="logo">
+            <svg width="32" height="32" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+            </svg>
+            <span class="logo-text">Suprimentos</span>
+        </div>
+
+        <!-- Cabeçalho -->
+        <h1 class="title">Sistema de Suprimentos</h1>
+        <p class="subtitle">Acesso Seguro • Portal Empresarial</p>
+        
+        <div class="demo-credentials">
+            <div class="demo-title">Credenciais Demo:</div>
+            <button type="button" class="demo-button" onclick="fillDemo('admin@empresa.com', 'admin123')">
+                👑 <strong>Admin:</strong> admin@empresa.com / admin123
+            </button>
+            <button type="button" class="demo-button" onclick="fillDemo('comprador@empresa.com', 'comprador123')">
+                🛒 <strong>Comprador:</strong> comprador@empresa.com / comprador123
+            </button>
+            <button type="button" class="demo-button" onclick="fillDemo('aprovador@empresa.com', 'aprovador123')">
+                ✅ <strong>Aprovador:</strong> aprovador@empresa.com / aprovador123
+            </button>
+        </div>
+        
+        <form id="loginForm">
+            <div id="error" class="error" style="display: none;"></div>
+            
+            <div class="form-group">
+                <label for="email" class="label">Email</label>
+                <input type="email" id="email" name="email" class="input" required placeholder="Digite seu email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="label">Senha</label>
+                <input type="password" id="password" name="password" class="input" required placeholder="Digite sua senha">
+            </div>
+            
+            <button type="submit" id="submitBtn" class="submit-btn">
+                <span id="btnText">Entrar</span>
+            </button>
+        </form>
+        
+        <div class="footer">
+            <p>🔒 <strong>Login Seguro</strong> - Versão Modernizada</p>
+            <p>Rate limiting • Sessões seguras • Interface otimizada</p>
+        </div>
+    </div>
+    
+    <script>
+        // ===== CONFIGURAÇÕES DE SEGURANÇA =====
+        const SECURITY_CONFIG = {
+            MAX_LOGIN_ATTEMPTS: 5,
+            LOCKOUT_DURATION: 15 * 60 * 1000, // 15 minutos
+            SESSION_DURATION: 24 * 60 * 60 * 1000, // 24 horas
+        };
+
+        // ===== USUÁRIOS DEMO APRIMORADOS =====
+        const DEMO_USERS = [
+            {
+                id: 'demo-admin-123',
+                email: 'admin@empresa.com',
+                password: 'admin123',
+                nome_completo: 'Administrador Sistema',
+                papel: 'admin',
+                departamento: 'Administração',
+                centro_custo: 'ADM001'
+            },
+            {
+                id: 'demo-comprador-123', 
+                email: 'comprador@empresa.com',
+                password: 'comprador123',
+                nome_completo: 'Carlos Comprador Silva',
+                papel: 'comprador',
+                departamento: 'Compras',
+                centro_custo: 'COM001'
+            },
+            {
+                id: 'demo-aprovador-123',
+                email: 'aprovador@empresa.com', 
+                password: 'aprovador123',
+                nome_completo: 'Ana Aprovadora Santos',
+                papel: 'aprovador',
+                departamento: 'Administração',
+                centro_custo: 'ADM002'
+            },
+            {
+                id: 'demo-solicitante-123',
+                email: 'solicitante@empresa.com',
+                password: 'solicitante123', 
+                nome_completo: 'João Solicitante Costa',
+                papel: 'solicitante',
+                departamento: 'Tecnologia da Informação',
+                centro_custo: 'TI001'
+            }
+        ];
+
+        // ===== RATE LIMITING BÁSICO =====
+        class RateLimiter {
+            constructor() {
+                this.attempts = JSON.parse(localStorage.getItem('login_attempts') || '{}');
+            }
+
+            canAttempt(email) {
+                const key = `login_${email}`;
+                const userAttempts = this.attempts[key] || [];
+                const now = Date.now();
+                
+                const recentAttempts = userAttempts.filter(
+                    time => now - time < SECURITY_CONFIG.LOCKOUT_DURATION
+                );
+                
+                this.attempts[key] = recentAttempts;
+                localStorage.setItem('login_attempts', JSON.stringify(this.attempts));
+                
+                return recentAttempts.length < SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS;
+            }
+
+            recordAttempt(email, success) {
+                const key = `login_${email}`;
+                
+                if (success) {
+                    delete this.attempts[key];
+                } else {
+                    if (!this.attempts[key]) this.attempts[key] = [];
+                    this.attempts[key].push(Date.now());
+                }
+                
+                localStorage.setItem('login_attempts', JSON.stringify(this.attempts));
+            }
+        }
+
+        // ===== GERENCIADOR DE SESSÃO SEGURA =====
+        class SessionManager {
+            setSession(userData) {
+                const sessionData = {
+                    ...userData,
+                    created_at: Date.now(),
+                    expires_at: Date.now() + SECURITY_CONFIG.SESSION_DURATION,
+                    session_token: this.generateToken()
+                };
+
+                localStorage.setItem('secure_auth_session', JSON.stringify(sessionData));
+                return sessionData;
+            }
+
+            getSession() {
+                try {
+                    const sessionJson = localStorage.getItem('secure_auth_session');
+                    if (!sessionJson) return null;
+
+                    const session = JSON.parse(sessionJson);
+                    
+                    if (Date.now() > session.expires_at) {
+                        this.clearSession();
+                        return null;
+                    }
+
+                    return session;
+                } catch {
+                    this.clearSession();
+                    return null;
+                }
+            }
+
+            clearSession() {
+                localStorage.removeItem('secure_auth_session');
+            }
+
+            generateToken() {
+                return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            }
+        }
+
+        // ===== INSTÂNCIAS GLOBAIS =====
+        const rateLimiter = new RateLimiter();
+        const sessionManager = new SessionManager();
+
+        // ===== FUNÇÃO DE REDIRECIONAMENTO INTELIGENTE =====
+        function getDashboardUrl(papel) {
+            switch (papel) {
+                case 'admin':
+                case 'comprador':
+                case 'aprovador':
+                    return '/compradores/dashboard';
+                case 'solicitante':
+                    // Solicitantes podem acessar área pública
+                    return '/solicitar';
+                default:
+                    return '/compradores/dashboard';
+            }
+        }
+        
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            hideError();
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+        
+        function hideError() {
+            document.getElementById('error').style.display = 'none';
+        }
+        
+        function setLoading(isLoading) {
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            
+            if (isLoading) {
+                submitBtn.disabled = true;
+                btnText.innerHTML = '<span class="spinner"></span>Entrando...';
+            } else {
+                submitBtn.disabled = false;
+                btnText.textContent = 'Entrar';
+            }
+        }
+        
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            hideError();
+            
+            // Verificar rate limiting
+            if (!rateLimiter.canAttempt(email)) {
+                showError('Muitas tentativas de login. Tente novamente em 15 minutos.');
+                return;
+            }
+            
+            setLoading(true);
+            
+            try {
+                // Simular delay realístico
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Verificar credenciais
+                const user = DEMO_USERS.find(u => u.email === email && u.password === password);
+                
+                if (!user) {
+                    rateLimiter.recordAttempt(email, false);
+                    showError('Email ou senha incorretos.');
+                    return;
+                }
+                
+                rateLimiter.recordAttempt(email, true);
+                
+                // Criar sessão segura
+                const sessionData = sessionManager.setSession({
+                    id: user.id,
+                    email: user.email,
+                    nome_completo: user.nome_completo,
+                    papel: user.papel,
+                    departamento: user.departamento,
+                    centro_custo: user.centro_custo
+                });
+                
+                console.log('✅ [Secure Login] Sucesso:', {
+                    email: user.email,
+                    papel: user.papel,
+                    sessionToken: sessionData.session_token.substring(0, 8) + '...'
+                });
+                
+                // Redirecionar baseado no papel do usuário
+                const dashboardUrl = getDashboardUrl(user.papel);
+                console.log('🔄 [Secure Login] Redirecionando para:', dashboardUrl);
+                window.location.href = dashboardUrl;
+                
+            } catch (error) {
+                console.error('❌ [Secure Login] Erro:', error);
+                showError('Erro interno do servidor. Tente novamente.');
+            } finally {
+                setLoading(false);
+            }
+        });
+        
+        // ===== INICIALIZAÇÃO =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // REMOVER verificação automática de sessão existente
+            // Para forçar que todos os usuários sempre façam login
+            console.log('🔒 [Secure Login] Sistema inicializado - FORÇANDO LOGIN');
+            console.log('🔒 [Secure Login] Ignorando sessões existentes');
+            console.log('🔒 [Secure Login] URL:', window.location.href);
+            console.log('🔒 [Secure Login] Credenciais disponíveis:', DEMO_USERS.length);
+            console.log('🔒 [Secure Login] Rate limiting ativo:', SECURITY_CONFIG.MAX_LOGIN_ATTEMPTS, 'tentativas');
+        });
+    </script>
+</body>
+</html>

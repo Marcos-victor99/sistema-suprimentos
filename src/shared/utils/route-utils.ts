@@ -34,7 +34,7 @@ export function isPublicRoute(pathname: string): boolean {
 
 // Helper para verificar se uma rota é de comprador
 export function isBuyerRoute(pathname: string): boolean {
-  return pathname.startsWith('/compradores') || pathname === '/login/comprador'
+  return pathname.startsWith('/compradores') || pathname === '/login/comprador' || pathname === '/login'
 }
 
 // Helper para verificar se uma rota requer autenticação de comprador

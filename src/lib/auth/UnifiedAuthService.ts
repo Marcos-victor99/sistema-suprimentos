@@ -23,61 +23,99 @@ import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
  * Elimina duplicações e inconsistências
  */
 
-// Dados de demonstração para modo demo
-const DEMO_USERS = [
-  {
-    id: 'demo-admin-123',
-    email: 'admin@empresa.com',
-    nome_completo: 'Administrador Sistema',
-    telefone: '(11) 99999-0000',
-    departamento: 'Administração',
-    centro_custo_id: 'centro-adm-123',
-    papel: 'admin' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'admin123'
-  },
-  {
-    id: 'demo-comprador-123',
-    email: 'comprador@empresa.com',
-    nome_completo: 'Carlos Comprador Silva',
-    telefone: '(11) 98765-4321',
-    departamento: 'Compras',
-    centro_custo_id: 'centro-compras-123',
-    papel: 'comprador' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'comprador123'
-  },
-  {
-    id: 'demo-aprovador-123',
-    email: 'aprovador@empresa.com',
-    nome_completo: 'Ana Aprovadora Santos',
-    telefone: '(11) 91234-5678',
-    departamento: 'Administração',
-    centro_custo_id: 'centro-adm-123',
-    papel: 'aprovador' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'aprovador123'
-  },
-  {
-    id: 'demo-solicitante-123',
-    email: 'solicitante@empresa.com',
-    nome_completo: 'João Solicitante Costa',
-    telefone: '(11) 95678-1234',
-    departamento: 'Tecnologia da Informação',
-    centro_custo_id: 'centro-ti-123',
-    papel: 'solicitante' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'solicitante123'
+// Imports para segurança
+import PasswordService from './PasswordService'
+import { authRateLimiter } from './RateLimiter'
+import SecureCookieManager from './SecureCookieManager'
+import CsrfProtection from '@/lib/security/CsrfProtection'
+
+// Dados de demonstração para modo demo com senhas hashadas
+// NOTA: Senhas são geradas automaticamente e exibidas no console em desenvolvimento
+let DEMO_USERS: Array<{
+  id: string
+  email: string
+  nome_completo: string
+  telefone: string
+  departamento: string
+  centro_custo_id: string
+  papel: Role
+  ativo: boolean
+  data_criacao: string
+  data_atualizacao: string
+  passwordHash: string
+}> = []
+
+// Inicializar usuários demo de forma assíncrona
+let demoUsersInitialized = false
+
+async function initializeDemoUsers() {
+  if (demoUsersInitialized) return DEMO_USERS
+  
+  try {
+    const hashes = await PasswordService.generateDemoPasswordHashes()
+    
+    DEMO_USERS = [
+      {
+        id: 'demo-admin-123',
+        email: 'admin@empresa.com',
+        nome_completo: 'Administrador Sistema',
+        telefone: '(11) 99999-0000',
+        departamento: 'Administração',
+        centro_custo_id: 'centro-adm-123',
+        papel: 'admin' as const,
+        ativo: true,
+        data_criacao: new Date().toISOString(),
+        data_atualizacao: new Date().toISOString(),
+        passwordHash: hashes.admin
+      },
+      {
+        id: 'demo-comprador-123',
+        email: 'comprador@empresa.com',
+        nome_completo: 'Carlos Comprador Silva',
+        telefone: '(11) 98765-4321',
+        departamento: 'Compras',
+        centro_custo_id: 'centro-compras-123',
+        papel: 'comprador' as const,
+        ativo: true,
+        data_criacao: new Date().toISOString(),
+        data_atualizacao: new Date().toISOString(),
+        passwordHash: hashes.comprador
+      },
+      {
+        id: 'demo-aprovador-123',
+        email: 'aprovador@empresa.com',
+        nome_completo: 'Ana Aprovadora Santos',
+        telefone: '(11) 91234-5678',
+        departamento: 'Administração',
+        centro_custo_id: 'centro-adm-123',
+        papel: 'aprovador' as const,
+        ativo: true,
+        data_criacao: new Date().toISOString(),
+        data_atualizacao: new Date().toISOString(),
+        passwordHash: hashes.aprovador
+      },
+      {
+        id: 'demo-solicitante-123',
+        email: 'solicitante@empresa.com',
+        nome_completo: 'João Solicitante Costa',
+        telefone: '(11) 95678-1234',
+        departamento: 'Tecnologia da Informação',
+        centro_custo_id: 'centro-ti-123',
+        papel: 'solicitante' as const,
+        ativo: true,
+        data_criacao: new Date().toISOString(),
+        data_atualizacao: new Date().toISOString(),
+        passwordHash: hashes.solicitante
+      }
+    ]
+    
+    demoUsersInitialized = true
+    return DEMO_USERS
+  } catch (error) {
+    console.error('Erro ao inicializar usuários demo:', error)
+    throw new AuthError('Falha na inicialização do modo demo')
   }
-] as const
+}
 
 // Interface para sessão demo
 interface DemoSession {
@@ -122,11 +160,12 @@ export class UnifiedAuthService {
   // Construtor privado para Singleton
   private constructor() {
     this.configManager = AuthConfigManager
-    this.setupDebug()
+    // Mover setupDebug para próximo tick para evitar erro de contexto
+    setTimeout(() => this.setupDebug(), 0)
   }
   
-  // Setup do sistema de debug
-  private setupDebug(): void {
+  // Setup do sistema de debug (arrow function para preservar contexto)
+  private setupDebug = (): void => {
     if (!this.configManager || typeof this.configManager.getConfig !== 'function') {
       console.warn('setupDebug: configManager não inicializado corretamente')
       return
@@ -157,13 +196,26 @@ export class UnifiedAuthService {
     return AuthConfigManager.getConfig()
   }
   
-  // Obter credenciais demo disponíveis
-  static getDemoCredentials() {
+  // Obter credenciais demo disponíveis (apenas emails em produção)
+  static async getDemoCredentials() {
+    await initializeDemoUsers()
+    
+    if (import.meta.env.PROD) {
+      // Em produção, não expor senhas
+      return DEMO_USERS.map(user => ({
+        email: user.email,
+        papel: user.papel,
+        nome: user.nome_completo,
+        note: 'Senhas disponíveis apenas em desenvolvimento'
+      }))
+    }
+    
+    // Em desenvolvimento, senhas são mostradas no console via PasswordService
     return DEMO_USERS.map(user => ({
       email: user.email,
-      password: user.password,
       papel: user.papel,
-      nome: user.nome_completo
+      nome: user.nome_completo,
+      note: 'Verifique o console para senhas atuais'
     }))
   }
   
@@ -222,32 +274,37 @@ export class UnifiedAuthService {
     }
   }
   
-  // Inicializar modo demo
+  // Inicializar modo demo com cookies seguros
   private async initializeDemo(): Promise<Usuario | null> {
     try {
-      const savedSession = localStorage.getItem('unified_auth_demo_session')
-      const savedUser = localStorage.getItem('unified_auth_demo_user')
+      // Migrar de localStorage para cookies se necessário
+      SecureCookieManager.migrateFromLocalStorage()
+      
+      const sessionData = SecureCookieManager.getAuthSession()
+      const userData = SecureCookieManager.getUserData()
 
-      if (!savedSession || !savedUser) {
+      if (!sessionData || !userData) {
         return null
       }
 
-      const session: DemoSession = JSON.parse(savedSession)
-      const user: Usuario = JSON.parse(savedUser)
+      const session: DemoSession = sessionData
+      const user: Usuario = userData
 
-      // Verificar se a sessão não expirou
+      // Verificar se a sessão não expirou (verificação dupla)
       if (Date.now() > session.expires_at) {
-        localStorage.removeItem('unified_auth_demo_session')
-        localStorage.removeItem('unified_auth_demo_user')
+        SecureCookieManager.removeAuthSession()
+        SecureCookieManager.removeUserData()
         return null
       }
 
       this.setAuthState(user, session)
-      this.log('✅ Sessão demo restaurada', { userId: user.id })
+      this.log('✅ Sessão demo restaurada via cookies seguros', { userId: user.id })
       
       return user
     } catch (error) {
       this.logError('❌ Erro ao inicializar demo:', error)
+      // Limpar cookies corrompidos
+      SecureCookieManager.clearAllAuthCookies()
       return null
     }
   }
@@ -280,16 +337,29 @@ export class UnifiedAuthService {
     }
   }
   
-  // Login principal (modo unificado)
+  // Login principal (modo unificado) com segurança avançada
   async signIn(email: string, password: string): Promise<AuthResult> {
     const mode = this.configManager.getMode()
-    this.log('🔐 Login iniciado', { email, mode })
+    const clientIP = this.getClientIP()
+    const userAgent = navigator.userAgent
+    
+    this.log('🔐 Login iniciado', { email, mode, clientIP })
 
     // Verificar se pode tentar login
     if (!this.configManager.canAttemptLogin()) {
       return {
         success: false,
         error: new AuthError('Nenhum método de login disponível')
+      }
+    }
+
+    // Rate limiting - verificar se pode tentar
+    const rateLimitResult = authRateLimiter.checkLoginAttempt(email, { ip: clientIP, userAgent })
+    if (!rateLimitResult.allowed) {
+      this.logSecurityEvent('RATE_LIMIT_BLOCK', { email, ip: clientIP })
+      return {
+        success: false,
+        error: new AuthError(rateLimitResult.message)
       }
     }
 
@@ -322,9 +392,29 @@ export class UnifiedAuthService {
         }
       }
       
+      // Registrar tentativa no rate limiter
+      authRateLimiter.recordLoginAttempt(email, result.success, { ip: clientIP, userAgent })
+      
       if (result.success && result.user) {
         this.setAuthState(result.user, result.session || null)
         this.updateCache('current_user', result.user, result.session || null)
+        
+        // Gerar token CSRF para a sessão
+        const sessionId = this.generateSessionId(result.user)
+        CsrfProtection.generateToken(sessionId)
+        
+        this.logSecurityEvent('LOGIN_SUCCESS', { 
+          userId: result.user.id, 
+          email: result.user.email,
+          ip: clientIP,
+          method: primaryMethod
+        })
+      } else {
+        this.logSecurityEvent('LOGIN_FAILURE', { 
+          email, 
+          ip: clientIP, 
+          reason: result.error?.message || 'Unknown error'
+        })
       }
       
       return result
@@ -334,7 +424,12 @@ export class UnifiedAuthService {
         ? error 
         : new AuthError('Erro inesperado no login')
       
+      // Registrar tentativa falha no rate limiter
+      authRateLimiter.recordLoginAttempt(email, false, { ip: clientIP, userAgent })
+      
       this.logError('❌ Erro no login:', error)
+      this.logSecurityEvent('LOGIN_ERROR', { email, ip: clientIP, error: error.message })
+      
       return { success: false, error: authError }
     }
   }
@@ -384,35 +479,44 @@ export class UnifiedAuthService {
     }
   }
   
-  // Login demo (simulado)
+  // Login demo (simulado) com segurança melhorada
   private async demoSignIn(email: string, password: string): Promise<AuthResult> {
     // Simular delay de rede
     await this.delay(300)
 
-    const demoUser = DEMO_USERS.find(user => 
-      user.email === email && user.password === password
-    )
+    // Inicializar usuários demo se necessário
+    const demoUsers = await initializeDemoUsers()
+    
+    const demoUser = demoUsers.find(user => user.email === email)
 
     if (!demoUser) {
-      throw new AuthError('Email ou senha incorretos (modo demo)')
+      throw new AuthError('Email não encontrado (modo demo)')
+    }
+
+    // Verificar senha usando bcrypt
+    const passwordValid = await PasswordService.verifyPassword(password, demoUser.passwordHash)
+    
+    if (!passwordValid) {
+      throw new AuthError('Senha incorreta (modo demo)')
     }
 
     // Criar sessão simulada
+    const sessionTimeout = this.configManager.getConfig().demo.sessionTimeout
     const demoSession: DemoSession = {
       user: {
         id: demoUser.id,
         email: demoUser.email
       },
-      access_token: `demo_token_${Date.now()}`,
-      expires_at: Date.now() + (3600 * 1000) // 1 hora
+      access_token: `demo_token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      expires_at: Date.now() + sessionTimeout
     }
 
-    // Remover password do objeto usuário
-    const { password: _, ...userData } = demoUser
+    // Remover passwordHash do objeto usuário
+    const { passwordHash: _, ...userData } = demoUser
 
-    // Persistir sessão demo
-    localStorage.setItem('unified_auth_demo_session', JSON.stringify(demoSession))
-    localStorage.setItem('unified_auth_demo_user', JSON.stringify(userData))
+    // Persistir sessão usando cookies seguros
+    SecureCookieManager.setAuthSession(demoSession, sessionTimeout / (60 * 1000))
+    SecureCookieManager.setUserData(userData, sessionTimeout / (60 * 1000))
 
     return {
       success: true,
@@ -422,16 +526,17 @@ export class UnifiedAuthService {
     }
   }
   
-  // Logout unificado
+  // Logout unificado com limpeza completa de segurança
   async signOut(): Promise<void> {
     const mode = this.configManager.getMode()
-    this.log('🚪 Logout iniciado', { mode })
+    const currentUser = this.getCurrentUser()
+    
+    this.log('🚪 Logout iniciado', { mode, userId: currentUser?.id })
     
     try {
       if (this.configManager.isDemoEnabled() && mode === 'demo') {
-        // Logout demo
-        localStorage.removeItem('unified_auth_demo_session')
-        localStorage.removeItem('unified_auth_demo_user')
+        // Logout demo - limpar cookies seguros
+        SecureCookieManager.clearAllAuthCookies()
       } else if (this.configManager.isSupabaseEnabled()) {
         // Logout Supabase
         const { error } = await supabase.auth.signOut()
@@ -440,14 +545,32 @@ export class UnifiedAuthService {
         }
       }
 
+      // Limpar tokens CSRF
+      if (currentUser) {
+        const sessionId = this.generateSessionId(currentUser)
+        CsrfProtection.clearToken(sessionId)
+      }
+
       // Limpar estado e cache
       this.clearAuthState()
       this.clearCache()
+      
+      // Log de auditoria
+      this.logSecurityEvent('LOGOUT_SUCCESS', { 
+        userId: currentUser?.id,
+        email: currentUser?.email
+      })
       
       this.log('✅ Logout realizado com sucesso')
       
     } catch (error) {
       this.logError('❌ Erro no logout:', error)
+      
+      this.logSecurityEvent('LOGOUT_ERROR', { 
+        userId: currentUser?.id,
+        error: error.message
+      })
+      
       throw error
     }
   }
@@ -571,6 +694,7 @@ export class UnifiedAuthService {
   // Utilitários de debug
   getDebugInfo() {
     const config = this.configManager.getConfig()
+    const securityStats = this.getSecurityStats()
     
     return {
       mode: config.mode,
@@ -590,6 +714,12 @@ export class UnifiedAuthService {
         secondaryMethod: this.configManager.getSecondaryLoginMethod(),
         shouldShowCredentials: this.configManager.shouldShowDemoCredentials(),
         canAttemptLogin: this.configManager.canAttemptLogin(),
+      },
+      security: {
+        rateLimiter: securityStats.rateLimitStats,
+        cookies: securityStats.cookieStats,
+        csrf: securityStats.csrfStats,
+        recentSecurityEvents: securityStats.securityLogs.length
       }
     }
   }
@@ -613,6 +743,65 @@ export class UnifiedAuthService {
     if (!config.debug.enabled) return
     
     console.error(`[UnifiedAuth] ${message}`, error)
+  }
+  
+  // Log de eventos de segurança
+  private logSecurityEvent(event: string, data: any): void {
+    const timestamp = new Date().toISOString()
+    const logEntry = {
+      timestamp,
+      event,
+      service: 'UnifiedAuthService',
+      ...data
+    }
+    
+    // Em desenvolvimento, log no console
+    if (import.meta.env.DEV) {
+      console.warn(`[Security] ${event}:`, logEntry)
+    }
+    
+    // Em produção, enviar para sistema de auditoria
+    // TODO: Integrar com sistema de monitoring/SIEM
+    
+    // Armazenar localmente para debugging
+    if (typeof window !== 'undefined') {
+      const securityLogs = JSON.parse(localStorage.getItem('security_logs') || '[]')
+      securityLogs.push(logEntry)
+      
+      // Manter apenas os últimos 100 eventos
+      if (securityLogs.length > 100) {
+        securityLogs.splice(0, securityLogs.length - 100)
+      }
+      
+      localStorage.setItem('security_logs', JSON.stringify(securityLogs))
+    }
+  }
+  
+  // Gerar ID único para sessão
+  private generateSessionId(user: Usuario): string {
+    const timestamp = Date.now()
+    const random = Math.random().toString(36).substr(2, 9)
+    return `session_${user.id}_${timestamp}_${random}`
+  }
+  
+  // Obter IP do cliente (simplificado)
+  private getClientIP(): string {
+    // Em ambiente real, isso viria do servidor
+    // Para demo, usar identificador baseado em fingerprint
+    const fingerprint = navigator.userAgent + navigator.language + screen.width + screen.height
+    const hash = this.simpleHash(fingerprint)
+    return `client_${hash.substr(0, 8)}`
+  }
+  
+  // Hash simples para fingerprint
+  private simpleHash(str: string): string {
+    let hash = 0
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i)
+      hash = ((hash << 5) - hash) + char
+      hash = hash & hash // Convert to 32bit integer
+    }
+    return Math.abs(hash).toString(16)
   }
   
   // Utilitários
@@ -747,11 +936,19 @@ export class UnifiedAuthService {
   
   async refreshSession(): Promise<Session | null> {
     if (this.configManager.isDemoEnabled() && this.configManager.getMode() === 'demo') {
-      // Em modo demo, apenas verificar se a sessão ainda é válida
-      const cache = this.getCache('current_user')
-      if (cache?.session && 'expires_at' in cache.session) {
-        if (Date.now() < cache.session.expires_at) {
-          return cache.session as any
+      // Em modo demo, verificar e renovar cookies seguros
+      const sessionData = SecureCookieManager.getAuthSession()
+      
+      if (sessionData && 'expires_at' in sessionData) {
+        if (Date.now() < sessionData.expires_at) {
+          // Renovar cookies para estender sessão
+          const sessionTimeout = this.configManager.getConfig().demo.sessionTimeout
+          const renewed = SecureCookieManager.renewAuthCookies(sessionTimeout / (60 * 1000))
+          
+          if (renewed) {
+            this.log('✅ Sessão demo renovada via cookies seguros')
+            return sessionData as any
+          }
         }
       }
       return null
@@ -768,6 +965,48 @@ export class UnifiedAuthService {
     }
 
     return data.session
+  }
+  
+  // Obter estatísticas de segurança
+  getSecurityStats(): {
+    rateLimitStats: any
+    cookieStats: any
+    csrfStats: any
+    securityLogs: any[]
+  } {
+    const rateLimitStats = authRateLimiter.getGlobalStats()
+    const cookieStats = SecureCookieManager.getCookieStats()
+    const csrfStats = CsrfProtection.getStats()
+    
+    let securityLogs: any[] = []
+    if (typeof window !== 'undefined') {
+      securityLogs = JSON.parse(localStorage.getItem('security_logs') || '[]')
+    }
+    
+    return {
+      rateLimitStats,
+      cookieStats,
+      csrfStats,
+      securityLogs: securityLogs.slice(-10) // Últimos 10 eventos
+    }
+  }
+  
+  // Forçar limpeza de segurança
+  async securityCleanup(): Promise<void> {
+    // Limpar rate limiter
+    authRateLimiter.cleanup()
+    
+    // Limpar tokens CSRF expirados
+    CsrfProtection.cleanup()
+    
+    // Validar e limpar cookies corrompidos
+    const cookieValidation = SecureCookieManager.validateAuthCookies()
+    if (cookieValidation.issues.length > 0) {
+      this.log('⚠️ Problemas encontrados nos cookies, limpando...', cookieValidation.issues)
+      SecureCookieManager.clearAllAuthCookies()
+    }
+    
+    this.log('🧹 Limpeza de segurança concluída')
   }
 }
 

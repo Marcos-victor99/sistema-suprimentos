@@ -57,6 +57,36 @@ export {
 } from './components/AuthErrorNotifications'
 export { useAuthErrorTracking, useAuthErrorCounts } from './hooks/useAuthErrorTracking'
 
+// Serviços de segurança
+export { default as PasswordService } from './PasswordService'
+export { authRateLimiter } from './RateLimiter'
+export { default as SecureCookieManager } from './SecureCookieManager'
+export { default as CsrfProtection } from '@/lib/security/CsrfProtection'
+
+// Schemas de validação (re-export das validações)
+export {
+  loginSchema,
+  signupSchema,
+  resetPasswordSchema,
+  newPasswordSchema,
+  changePasswordSchema,
+  profileSchema,
+  authValidationUtils
+} from '@/features/auth/schemas/loginSchema'
+
+// Componentes de loading (re-export)
+export {
+  Skeleton,
+  TextSkeleton,
+  LoginFormSkeleton,
+  UserCardSkeleton,
+  ListSkeleton,
+  DashboardCardSkeleton,
+  TableSkeleton,
+  LoadingSkeleton,
+  PageSkeleton
+} from '@/shared/components/LoadingSkeleton'
+
 // Re-exports de tipos importantes
 export type {
   Usuario,
@@ -71,6 +101,45 @@ export type {
   Role,
   Permission,
 } from '@/features/auth/types'
+
+// Types dos schemas de validação
+export type {
+  LoginFormData,
+  SignupFormData,
+  ResetPasswordFormData,
+  NewPasswordFormData,
+  ChangePasswordFormData,
+  ProfileFormData
+} from '@/features/auth/schemas/loginSchema'
+
+// Hooks de autenticação (para facilitar importação)
+export { useAuth as useAuthMain } from '@/features/auth/hooks/useAuth'
+
+// Instância singleton pronta para uso
+export const authService = UnifiedAuthService
+
+/**
+ * COMPATIBILIDADE RETROATIVA
+ * Mantém compatibilidade com código existente que usa AuthService
+ * @deprecated Use UnifiedAuthService ao invés de AuthService
+ */
+export const AuthService = {
+  // Métodos principais mapeados para o UnifiedAuthService
+  isDemoMode: () => UnifiedAuthService.isDemoMode(),
+  getDemoCredentials: () => UnifiedAuthService.getDemoCredentials(),
+  signIn: (email: string, password: string) => UnifiedAuthService.signIn(email, password),
+  signOut: () => UnifiedAuthService.signOut(),
+  getCurrentUser: () => UnifiedAuthService.getCurrentUser(),
+  getCurrentSession: () => UnifiedAuthService.getCurrentSession(),
+  isAuthenticated: () => UnifiedAuthService.isAuthenticated(),
+  initialize: () => UnifiedAuthService.initialize(),
+  addListener: (callback: any) => UnifiedAuthService.addListener(callback),
+  getDebugInfo: () => UnifiedAuthService.getDebugInfo(),
+
+  // Marcador de deprecação
+  __deprecated: true,
+  __message: 'AuthService está depreciado. Use UnifiedAuthService ou importe diretamente de @/lib/auth'
+}
 
 /**
  * Exemplo de uso:

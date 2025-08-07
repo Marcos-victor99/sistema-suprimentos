@@ -633,6 +633,77 @@ CLAUDE.md                            # Documentação atualizada
 - Aplicar princípio do menor privilégio
 - Manter logs de auditoria para ações críticas
 
+## 🔐 Modo Demo e Credenciais de Teste
+
+### Credenciais Demo Disponíveis
+O sistema funciona em **modo demo** por padrão, com as seguintes credenciais:
+
+#### 👨‍💼 **Administrador**
+- **Email**: `admin@empresa.com`
+- **Senha**: `admin123`
+- **Acesso**: Todas as funcionalidades do sistema
+
+#### 🛒 **Comprador**  
+- **Email**: `comprador@empresa.com`
+- **Senha**: `comprador123`
+- **Acesso**: Gestão de pedidos, fornecedores e aprovações
+
+#### ✅ **Aprovador**
+- **Email**: `aprovador@empresa.com`  
+- **Senha**: `aprovador123`
+- **Acesso**: Aprovar/rejeitar solicitações
+
+#### 📋 **Solicitante**
+- **Email**: `solicitante@empresa.com`
+- **Senha**: `solicitante123`
+- **Acesso**: Criar e acompanhar solicitações
+
+### Configuração do Modo Demo
+```env
+# .env.local
+VITE_DEMO_MODE=true
+VITE_DEBUG=true
+VITE_APP_URL=http://localhost:8080
+```
+
+## 🛠️ Troubleshooting de Login
+
+### Problema: "Verificando permissões..." infinito
+**Causa**: Loop de reinicialização do AuthProvider
+**Solução**: 
+```bash
+# 1. Parar servidor
+Ctrl+C
+
+# 2. Limpar cache
+rm -rf node_modules/.vite
+
+# 3. Reiniciar
+npm run dev
+```
+
+### Problema: Página de login vazia
+**Causa**: Acesso a URL incorreta
+**Soluções**:
+- ✅ **Correto**: http://localhost:8080/login/comprador
+- ❌ **Incorreto**: http://localhost:8080/login
+
+### Problema: Erro "Connection refused"
+**Causa**: Servidor não iniciado ou porta errada
+**Verificação**:
+```bash
+# Verificar se servidor está rodando
+curl http://localhost:8080/
+
+# Verificar processo ativo  
+ps aux | grep vite
+```
+
+### URLs de Acesso Rápido
+- **Login Compradores**: http://localhost:8080/login/comprador
+- **Dashboard**: http://localhost:8080/compradores/dashboard
+- **Portal Público**: http://localhost:8080/solicitar
+
 ---
 
 Este documento deve ser consultado sempre que houver dúvidas sobre padrões, convenções ou arquitetura do sistema. Mantenha-o atualizado conforme a evolução do projeto.
