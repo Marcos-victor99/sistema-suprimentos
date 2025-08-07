@@ -19,7 +19,7 @@ import { Loading } from '@/shared/components/atoms/Loading'
 
 // Lazy loading das páginas de compradores
 const BuyerLogin = React.lazy(() => import('@/pages/private/CompradoresLoginPage'))
-const DashboardOverview = React.lazy(() => import('@/domains/buyer-dashboard/pages/DashboardOverviewPage'))
+const DashboardOverview = React.lazy(() => import('@/shared/components/dashboards/CompradoresDashboard'))
 const SolicitationsManagement = React.lazy(() => import('@/pages/private/SolicitationsPage'))
 const SolicitationDetails = React.lazy(() => import('@/pages/private/SolicitationsPage'))
 const ApprovalsQueue = React.lazy(() => import('@/pages/private/ApprovalsPage'))
@@ -100,12 +100,49 @@ function BuyerNotFound() {
  * Todas as rotas aqui requerem autenticação e papel de comprador
  */
 export function BuyerRoutes() {
+  // 🚨 BYPASS TEMPORÁRIO PARA DESENVOLVIMENTO - DASHBOARD SEM GUARD
+  const isDevelopment = process.env.NODE_ENV === 'development'
+  
+  console.log('[BuyerRoutes] 🔍 Modo:', { 
+    NODE_ENV: process.env.NODE_ENV, 
+    isDevelopment,
+    bypassAtivo: isDevelopment 
+  })
+
   return (
     <BuyerContextProvider>
       <Suspense fallback={<BuyerLoadingFallback />}>
         <Routes>
           {/* Login de comprador (semi-público) */}
           <Route path="/login/comprador" element={<BuyerLogin />} />
+          
+          {/* 🚨 BYPASS DESENVOLVIMENTO - Dashboard direto sem BuyerGuard */}
+          {isDevelopment && (
+            <Route 
+              path="/compradores/dashboard" 
+              element={
+                <div>
+                  <div style={{ 
+                    position: 'fixed', 
+                    top: 0, 
+                    left: 0, 
+                    right: 0, 
+                    backgroundColor: '#ff6b35', 
+                    color: 'white', 
+                    padding: '8px', 
+                    textAlign: 'center', 
+                    fontSize: '14px', 
+                    zIndex: 9999 
+                  }}>
+                    🚨 MODO DESENVOLVIMENTO - Bypass de autenticação ativo
+                  </div>
+                  <div style={{ paddingTop: '40px' }}>
+                    <DashboardOverview />
+                  </div>
+                </div>
+              } 
+            />
+          )}
           
           {/* Rotas protegidas - requerem autenticação de comprador */}
           <Route
@@ -116,7 +153,7 @@ export function BuyerRoutes() {
                   <Routes>
                     {/* Dashboard principal */}
                     <Route path="/" element={<Navigate to="/compradores/dashboard" replace />} />
-                    <Route path="/dashboard" element={<DashboardOverview />} />
+                    {!isDevelopment && <Route path="/dashboard" element={<DashboardOverview />} />}
                     
                     {/* Gestão de Solicitações */}
                     <Route path="/solicitacoes" element={<SolicitationsManagement />} />

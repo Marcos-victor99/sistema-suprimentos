@@ -3,8 +3,8 @@
  * Exports centralizados para facilitar importações
  */
 
-// Serviço principal unificado
-export { default as UnifiedAuthService } from './UnifiedAuthService'
+// Serviços principais (importação sem dependência circular)
+export { UnifiedAuthService, authService, AuthService } from './services'
 
 // Sistema de configuração
 export { default as AuthConfigManager } from './AuthConfig'
@@ -41,6 +41,7 @@ export {
   // Query keys
   AUTH_QUERY_KEYS,
 } from './AuthQueries'
+
 
 // Hooks refatorados
 export { useAuth as useAuthRefactored, useAuthDebug as useAuthDebugRefactored } from './useAuthRefactored'
@@ -115,31 +116,6 @@ export type {
 // Hooks de autenticação (para facilitar importação)
 export { useAuth as useAuthMain } from '@/features/auth/hooks/useAuth'
 
-// Instância singleton pronta para uso
-export const authService = UnifiedAuthService
-
-/**
- * COMPATIBILIDADE RETROATIVA
- * Mantém compatibilidade com código existente que usa AuthService
- * @deprecated Use UnifiedAuthService ao invés de AuthService
- */
-export const AuthService = {
-  // Métodos principais mapeados para o UnifiedAuthService
-  isDemoMode: () => UnifiedAuthService.isDemoMode(),
-  getDemoCredentials: () => UnifiedAuthService.getDemoCredentials(),
-  signIn: (email: string, password: string) => UnifiedAuthService.signIn(email, password),
-  signOut: () => UnifiedAuthService.signOut(),
-  getCurrentUser: () => UnifiedAuthService.getCurrentUser(),
-  getCurrentSession: () => UnifiedAuthService.getCurrentSession(),
-  isAuthenticated: () => UnifiedAuthService.isAuthenticated(),
-  initialize: () => UnifiedAuthService.initialize(),
-  addListener: (callback: any) => UnifiedAuthService.addListener(callback),
-  getDebugInfo: () => UnifiedAuthService.getDebugInfo(),
-
-  // Marcador de deprecação
-  __deprecated: true,
-  __message: 'AuthService está depreciado. Use UnifiedAuthService ou importe diretamente de @/lib/auth'
-}
 
 /**
  * Exemplo de uso:

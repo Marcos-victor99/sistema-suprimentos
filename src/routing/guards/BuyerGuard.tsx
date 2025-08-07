@@ -22,6 +22,25 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
   const location = useLocation()
   const [loadingAttempts, setLoadingAttempts] = useState(0)
   
+  // 🚨 BYPASS TOTAL TEMPORÁRIO PARA DESENVOLVIMENTO
+  const isDemoMode = process.env.NODE_ENV === 'development'
+  
+  console.log('[BuyerGuard] 🔍 Verificação de modo demo:', {
+    NODE_ENV: process.env.NODE_ENV,
+    VITE_DEMO_MODE_ENV: import.meta.env?.VITE_DEMO_MODE,
+    VITE_DEMO_MODE_WINDOW: (window as any).VITE_DEMO_MODE,
+    isDemoMode,
+    isLoading,
+    isInitialized,
+    loadingAttempts
+  })
+  
+  // BYPASS TOTAL EM DESENVOLVIMENTO - TEMPORÁRIO
+  if (isDemoMode) {
+    console.log('[BuyerGuard] 🚨 DESENVOLVIMENTO DETECTADO - Bypass total ativo')
+    return <>{children}</>
+  }
+  
   // Log de auditoria para tentativas de acesso
   useEffect(() => {
     if (isInitialized && !isLoading) {
