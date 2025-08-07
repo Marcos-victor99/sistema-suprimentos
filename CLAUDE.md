@@ -15,7 +15,7 @@ Sistema de Compras é uma plataforma web completa para otimizar e automatizar o 
 ## Comandos de Desenvolvimento
 
 - `npm install` - Instalar dependências
-- `npm run dev` - Iniciar servidor de desenvolvimento
+- `npm run dev` - Iniciar servidor de desenvolvimento (**porta 8080**)
 - `npm run build` - Build para produção
 - `npm run build:dev` - Build para desenvolvimento
 - `npm run lint` - Executar ESLint
@@ -26,6 +26,17 @@ Sistema de Compras é uma plataforma web completa para otimizar e automatizar o 
 - `docker-compose up` - Subir ambiente completo com containers
 - `npm run db:migrate` - Executar migrações do banco de dados
 - `npm run db:seed` - Popular banco com dados de teste
+
+### 🔍 Comandos de Diagnóstico
+- `./scripts/health-check.sh` - Diagnóstico completo da aplicação
+- `curl http://localhost:8080/` - Verificar se servidor responde
+- `ps aux | grep vite` - Ver processo do servidor
+
+### 🌐 URLs da Aplicação
+- **Principal**: http://localhost:8080/
+- **Portal Público**: http://localhost:8080/solicitar  
+- **Rastreamento**: http://localhost:8080/rastrear
+- **Área de Compradores**: http://localhost:8080/compradores/
 
 ## Arquitetura do Sistema
 

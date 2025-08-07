@@ -7,8 +7,11 @@ import React, { Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 
 // Routers específicos
-import { PublicRoutes, isPublicRoute } from './PublicRoutes'
-import { BuyerRoutes, isBuyerRoute } from './BuyerRoutes'
+import { PublicRoutes } from './PublicRoutes'
+import { BuyerRoutes } from './BuyerRoutes'
+
+// Utilitários de rota
+import { isPublicRoute, isBuyerRoute, getCurrentAreaType, getAreaBaseUrl } from '@/shared/utils/route-utils'
 
 // Componentes de loading
 import { Loading } from '@/shared/components/atoms/Loading'
@@ -120,33 +123,11 @@ export function AppRouter() {
 }
 
 /**
- * Utilidades de roteamento
+ * Utilidades de roteamento - movidas para @/shared/utils/route-utils
  */
 
-// Obter tipo de área atual
-export function getCurrentAreaType(pathname: string): 'public' | 'buyer' | 'unknown' {
-  if (isBuyerRoute(pathname)) return 'buyer'
-  if (isPublicRoute(pathname)) return 'public'
-  return 'unknown'
-}
-
-// Obter URL base para área atual
-export function getAreaBaseUrl(areaType: 'public' | 'buyer'): string {
-  switch (areaType) {
-    case 'public':
-      return '/'
-    case 'buyer':
-      return '/compradores/dashboard'
-    default:
-      return '/'
-  }
-}
-
-// Navegação programática com detecção de área
-export function navigateToArea(areaType: 'public' | 'buyer') {
-  const baseUrl = getAreaBaseUrl(areaType)
-  window.location.href = baseUrl
-}
+// Re-exportar para compatibilidade (deprecado)
+export { getCurrentAreaType, getAreaBaseUrl, navigateToArea } from '@/shared/utils/route-utils'
 
 // Hook para obter informações da rota atual
 export function useRouteInfo() {

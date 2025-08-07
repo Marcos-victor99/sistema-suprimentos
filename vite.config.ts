@@ -8,8 +8,11 @@ export default defineConfig({
   
   server: {
     host: '::',
-    port: 8080,
-    open: false
+    port: 8081,
+    open: false,
+    hmr: {
+      port: 8081
+    }
   },
   
   resolve: {

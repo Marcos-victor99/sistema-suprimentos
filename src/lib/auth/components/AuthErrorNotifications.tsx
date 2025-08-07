@@ -373,7 +373,6 @@ export function AuthErrorBadge({
   )
 }
 
-// Export dos hooks para uso externo
-export { useAuthErrorTracking } from '@/lib/auth/hooks/useAuthErrorTracking'
+// Hook já exportado via index.ts principal - removendo re-export duplicado
 
 export default AuthErrorNotifications

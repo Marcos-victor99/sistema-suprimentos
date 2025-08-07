@@ -205,20 +205,8 @@ export const buyerPaths = {
   }
 } as const
 
-// Helper para verificar se uma rota é de comprador
-export function isBuyerRoute(pathname: string): boolean {
-  return pathname.startsWith('/compradores') || pathname === '/login/comprador'
-}
-
-// Helper para verificar se uma rota requer autenticação de comprador
-export function requiresBuyerAuth(pathname: string): boolean {
-  return pathname.startsWith('/compradores')
-}
-
-// Helper para verificar se uma rota requer privilégios de admin
-export function requiresAdminAuth(pathname: string): boolean {
-  return pathname.startsWith('/compradores/admin')
-}
+// Helpers para verificar rotas - importados do utilitário
+export { isBuyerRoute, requiresBuyerAuth, requiresAdminAuth } from '@/shared/utils/route-utils'
 
 // Navegação breadcrumb para área de compradores
 export function getBuyerBreadcrumb(pathname: string): Array<{ label: string; path?: string }> {

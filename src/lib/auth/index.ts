@@ -53,8 +53,7 @@ export type { AuthDebugInfo } from './AuthDebugTools'
 export { default as AuthDebugDashboard } from './components/AuthDebugDashboard'
 export { 
   default as AuthErrorNotifications, 
-  AuthErrorBadge,
-  useAuthErrorTracking 
+  AuthErrorBadge
 } from './components/AuthErrorNotifications'
 export { useAuthErrorTracking, useAuthErrorCounts } from './hooks/useAuthErrorTracking'
 

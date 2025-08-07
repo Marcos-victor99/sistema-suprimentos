@@ -135,27 +135,27 @@ export const buyerTypography = {
     bold: '700'
   },
   
-  // Específico para dashboard
+  // Específico para dashboard - valores fixos para evitar referência circular
   dashboard: {
     heading: {
-      fontSize: buyerTypography.fontSize['2xl'][0],
+      fontSize: '1.5rem',
       fontWeight: '700',
-      color: buyerColors.dashboard.text.primary
+      lineHeight: '1.8rem'
     },
     subheading: {
-      fontSize: buyerTypography.fontSize.lg[0],
+      fontSize: '1.125rem',
       fontWeight: '600',
-      color: buyerColors.dashboard.text.secondary
+      lineHeight: '1.5rem'
     },
     body: {
-      fontSize: buyerTypography.fontSize.sm[0],
+      fontSize: '0.875rem',
       fontWeight: '400',
-      color: buyerColors.dashboard.text.primary
+      lineHeight: '1.2rem'
     },
     caption: {
-      fontSize: buyerTypography.fontSize.xs[0],
+      fontSize: '0.75rem',
       fontWeight: '400',
-      color: buyerColors.dashboard.text.muted
+      lineHeight: '1rem'
     }
   }
 } as const
@@ -207,31 +207,31 @@ export const buyerBoxShadow = {
   outline: '0 0 0 3px rgb(37 99 235 / 0.1)'
 } as const
 
-// Grid e layout específicos
+// Grid e layout específicos - valores fixos para evitar referência circular
 export const buyerLayout = {
   // Sidebar
   sidebar: {
     width: '256px',
     widthCollapsed: '64px',
-    backgroundColor: buyerColors.dashboard.sidebar
+    backgroundColor: '#1e293b'
   },
   
   // Header
   header: {
     height: '64px',
-    backgroundColor: buyerColors.dashboard.header,
-    borderBottom: `1px solid ${buyerColors.dashboard.border}`
+    backgroundColor: '#ffffff',
+    borderBottom: '1px solid #e2e8f0'
   },
   
   // Content areas
   content: {
     maxWidth: '1400px',
-    padding: buyerSpacing[6]
+    padding: '1.5rem'
   },
   
   // Cards e containers
   card: {
-    padding: buyerSpacing[6],
+    padding: '1.5rem',
     gap: buyerSpacing[4]
   }
 } as const
@@ -286,104 +286,104 @@ export const buyerComponents = {
   // Botões
   button: {
     primary: {
-      backgroundColor: buyerColors.secondary[500],
-      backgroundHover: buyerColors.secondary[600],
+      backgroundColor: '#2563eb',
+      backgroundHover: '#1d4ed8',
       color: '#ffffff',
-      padding: `${buyerSpacing[2]} ${buyerSpacing[4]}`,
-      borderRadius: buyerBorderRadius.md,
-      fontSize: buyerTypography.fontSize.sm[0],
-      fontWeight: buyerTypography.fontWeight.medium
+      padding: '0.5rem 1rem',
+      borderRadius: '0.375rem',
+      fontSize: '0.875rem',
+      fontWeight: '500'
     },
     secondary: {
       backgroundColor: 'transparent',
-      backgroundHover: buyerColors.neutral[100],
-      color: buyerColors.neutral[700],
-      border: `1px solid ${buyerColors.neutral[300]}`
+      backgroundHover: '#f5f5f5',
+      color: '#404040',
+      border: `1px solid ${'#d4d4d4'}`
     },
     ghost: {
       backgroundColor: 'transparent',
-      backgroundHover: buyerColors.neutral[100],
-      color: buyerColors.neutral[600]
+      backgroundHover: '#f5f5f5',
+      color: '#525252'
     }
   },
   
   // Cards
   card: {
-    backgroundColor: buyerColors.dashboard.cardBackground,
-    borderRadius: buyerBorderRadius.lg,
-    boxShadow: buyerBoxShadow.sm,
-    border: `1px solid ${buyerColors.dashboard.border}`,
-    padding: buyerSpacing[6]
+    backgroundColor: '#ffffff',
+    borderRadius: '0.5rem',
+    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+    border: `1px solid ${'#e2e8f0'}`,
+    padding: '1.5rem'
   },
   
   // Tables
   table: {
     header: {
-      backgroundColor: buyerColors.neutral[50],
-      color: buyerColors.neutral[700],
-      fontSize: buyerTypography.fontSize.xs[0],
-      fontWeight: buyerTypography.fontWeight.semibold,
-      padding: `${buyerSpacing[2]} ${buyerSpacing[3]}`
+      backgroundColor: '#fafafa',
+      color: '#404040',
+      fontSize: '0.75rem',
+      fontWeight: '600',
+      padding: '0.5rem 0.75rem'
     },
     row: {
-      borderBottom: `1px solid ${buyerColors.neutral[200]}`,
-      padding: `${buyerSpacing[2]} ${buyerSpacing[3]}`,
-      fontSize: buyerTypography.fontSize.sm[0]
+      borderBottom: `1px solid ${'#e5e5e5'}`,
+      padding: '0.5rem 0.75rem',
+      fontSize: '0.875rem'
     },
     rowHover: {
-      backgroundColor: buyerColors.neutral[50]
+      backgroundColor: '#fafafa'
     }
   },
   
   // Forms
   input: {
     backgroundColor: '#ffffff',
-    border: `1px solid ${buyerColors.neutral[300]}`,
-    borderFocus: `2px solid ${buyerColors.secondary[500]}`,
-    borderRadius: buyerBorderRadius.md,
+    border: `1px solid ${'#d4d4d4'}`,
+    borderFocus: '2px solid #2563eb',
+    borderRadius: '0.375rem',
     padding: `${buyerSpacing[2]} ${buyerSpacing[3]}`,
-    fontSize: buyerTypography.fontSize.sm[0]
+    fontSize: '0.875rem'
   },
   
   // KPIs e métricas
   kpi: {
     card: {
       backgroundColor: '#ffffff',
-      border: `1px solid ${buyerColors.neutral[200]}`,
-      borderRadius: buyerBorderRadius.lg,
-      padding: buyerSpacing[5]
+      border: `1px solid ${'#e5e5e5'}`,
+      borderRadius: '0.5rem',
+      padding: '1.25rem'
     },
     value: {
-      fontSize: buyerTypography.fontSize['2xl'][0],
-      fontWeight: buyerTypography.fontWeight.bold,
-      color: buyerColors.primary[700]
+      fontSize: '1.5rem',
+      fontWeight: '700',
+      color: '#334155'
     },
     label: {
-      fontSize: buyerTypography.fontSize.sm[0],
-      color: buyerColors.neutral[600]
+      fontSize: '0.875rem',
+      color: '#525252'
     },
     change: {
       positive: {
-        color: buyerColors.success[600],
-        backgroundColor: buyerColors.success[50]
+        color: '#16a34a',
+        backgroundColor: '#f0fdf4'
       },
       negative: {
-        color: buyerColors.error[600],
-        backgroundColor: buyerColors.error[50]
+        color: '#dc2626',
+        backgroundColor: '#fef2f2'
       }
     }
   },
   
   // Sidebar
   sidebar: {
-    backgroundColor: buyerColors.dashboard.sidebar,
+    backgroundColor: '#1e293b',
     width: buyerLayout.sidebar.width,
     item: {
-      padding: `${buyerSpacing[2]} ${buyerSpacing[4]}`,
-      color: buyerColors.neutral[300],
+      padding: '0.5rem 1rem',
+      color: '#d4d4d4',
       colorActive: '#ffffff',
-      colorHover: buyerColors.neutral[200],
-      backgroundActive: buyerColors.secondary[600],
+      colorHover: '#e5e5e5',
+      backgroundActive: '#1d4ed8',
       backgroundHover: 'rgba(255, 255, 255, 0.1)'
     }
   }

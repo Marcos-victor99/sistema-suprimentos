@@ -102,7 +102,7 @@ type AuthStateListener = (user: Usuario | null, session: Session | DemoSession |
 
 export class UnifiedAuthService {
   private static instance: UnifiedAuthService | null = null
-  private readonly configManager = AuthConfigManager
+  private readonly configManager: typeof AuthConfigManager
   
   // Estado interno
   private currentUser: Usuario | null = null
@@ -121,19 +121,29 @@ export class UnifiedAuthService {
   
   // Construtor privado para Singleton
   private constructor() {
+    this.configManager = AuthConfigManager
     this.setupDebug()
   }
   
   // Setup do sistema de debug
   private setupDebug(): void {
-    const config = this.configManager.getConfig()
+    if (!this.configManager || typeof this.configManager.getConfig !== 'function') {
+      console.warn('setupDebug: configManager não inicializado corretamente')
+      return
+    }
     
-    if (!config.debug.enabled) return
-    
-    // Tornar serviço acessível globalmente para debug se configurado
-    if (config.debug.exposeGlobally && typeof window !== 'undefined') {
-      (window as any).UnifiedAuthService = this
-      (window as any).AuthConfig = this.configManager
+    try {
+      const config = this.configManager.getConfig()
+      
+      if (!config.debug.enabled) return
+      
+      // Tornar serviço acessível globalmente para debug se configurado
+      if (config.debug.exposeGlobally && typeof window !== 'undefined') {
+        (window as any).UnifiedAuthService = this
+        (window as any).AuthConfig = this.configManager
+      }
+    } catch (error) {
+      console.error('Erro no setupDebug:', error)
     }
   }
   

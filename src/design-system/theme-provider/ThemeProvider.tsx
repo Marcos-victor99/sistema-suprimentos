@@ -11,7 +11,7 @@ import { publicTheme } from '../tokens/public-theme'
 import { buyerTheme } from '../tokens/buyer-theme'
 
 // Utilitários
-import { isPublicRoute, isBuyerRoute } from '@/routing/PublicRoutes'
+import { isPublicRoute, isBuyerRoute } from '@/shared/utils/route-utils'
 
 // Tipos
 export type ThemeType = 'public' | 'buyer'
