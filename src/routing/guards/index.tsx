@@ -3,6 +3,8 @@
  * Sistema completo de proteção de rotas e auditoria de segurança
  */
 
+import React from 'react'
+
 // Core guards
 export { BuyerGuard, useBuyerPermissions } from './BuyerGuard'
 export { AdminGuard, useAdminPermissions, withAdminAccess, AdminOnly } from './AdminGuard'
