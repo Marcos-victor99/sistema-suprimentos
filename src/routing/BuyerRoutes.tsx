@@ -122,30 +122,32 @@ export function BuyerRoutes() {
           {/* Login de comprador (semi-público) */}
           <Route path="/login/comprador" element={<BuyerLogin />} />
           
-          {/* 🚨 BYPASS DESENVOLVIMENTO - Dashboard direto sem BuyerGuard */}
+          {/* 🚨 BYPASS DESENVOLVIMENTO - Dashboard COM BuyerDashboardLayout */}
           {isDevelopment && (
             <Route 
               path="/compradores/dashboard" 
               element={
-                <div>
-                  <div style={{ 
-                    position: 'fixed', 
-                    top: 0, 
-                    left: 0, 
-                    right: 0, 
-                    backgroundColor: '#ff6b35', 
-                    color: 'white', 
-                    padding: '8px', 
-                    textAlign: 'center', 
-                    fontSize: '14px', 
-                    zIndex: 9999 
-                  }}>
-                    🚨 MODO DESENVOLVIMENTO - Bypass de autenticação ativo
+                <BuyerDashboardLayout>
+                  <div>
+                    <div style={{ 
+                      position: 'fixed', 
+                      top: 0, 
+                      left: 0, 
+                      right: 0, 
+                      backgroundColor: '#ff6b35', 
+                      color: 'white', 
+                      padding: '8px', 
+                      textAlign: 'center', 
+                      fontSize: '14px', 
+                      zIndex: 9999 
+                    }}>
+                      🚨 MODO DESENVOLVIMENTO - Bypass de autenticação ativo (com sidebar)
+                    </div>
+                    <div style={{ paddingTop: '40px' }}>
+                      <DashboardOverview />
+                    </div>
                   </div>
-                  <div style={{ paddingTop: '40px' }}>
-                    <DashboardOverview />
-                  </div>
-                </div>
+                </BuyerDashboardLayout>
               } 
             />
           )}
