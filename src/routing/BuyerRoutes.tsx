@@ -31,6 +31,12 @@ const SystemSettings = React.lazy(() => import('@/pages/private/DashboardPage'))
 const BuyerProfile = React.lazy(() => import('@/pages/private/DashboardPage'))
 const NotificationCenter = React.lazy(() => import('@/pages/private/DashboardPage'))
 
+// Lazy loading dos novos módulos de registro
+const ProductManagement = React.lazy(() => import('@/features/registry/products/pages/ProductManagementPage'))
+const SupplierRegistry = React.lazy(() => import('@/features/registry/suppliers/pages/SupplierManagementPage'))
+const CarrierManagement = React.lazy(() => import('@/features/registry/carriers/pages/CarrierManagementPage'))
+const DeliveryTracking = React.lazy(() => import('@/features/registry/tracking/pages/DeliveryTrackingPage'))
+
 // Componente de loading para dashboard
 function BuyerLoadingFallback() {
   return (
@@ -171,10 +177,27 @@ export function BuyerRoutes() {
                     <Route path="/pedidos/novo" element={<OrdersManagement />} />
                     <Route path="/pedidos/:id" element={<OrdersManagement />} />
                     
-                    {/* Gestão de Fornecedores */}
+                    {/* Gestão de Fornecedores - Rota legada mantida por compatibilidade */}
                     <Route path="/fornecedores" element={<SuppliersManagement />} />
                     <Route path="/fornecedores/novo" element={<SuppliersManagement />} />
                     <Route path="/fornecedores/:id" element={<SuppliersManagement />} />
+                    
+                    {/* Módulos de Cadastro */}
+                    <Route path="/cadastros/produtos" element={<ProductManagement />} />
+                    <Route path="/cadastros/produtos/novo" element={<ProductManagement />} />
+                    <Route path="/cadastros/produtos/:id" element={<ProductManagement />} />
+                    
+                    <Route path="/cadastros/fornecedores" element={<SupplierRegistry />} />
+                    <Route path="/cadastros/fornecedores/novo" element={<SupplierRegistry />} />
+                    <Route path="/cadastros/fornecedores/:id" element={<SupplierRegistry />} />
+                    
+                    <Route path="/cadastros/transportadoras" element={<CarrierManagement />} />
+                    <Route path="/cadastros/transportadoras/novo" element={<CarrierManagement />} />
+                    <Route path="/cadastros/transportadoras/:id" element={<CarrierManagement />} />
+                    
+                    {/* Módulo de Rastreamento */}
+                    <Route path="/rastreamento" element={<DeliveryTracking />} />
+                    <Route path="/rastreamento/:trackingId" element={<DeliveryTracking />} />
                     
                     {/* Relatórios e Analytics */}
                     <Route path="/relatorios" element={<ReportsAndAnalytics />} />
@@ -224,17 +247,24 @@ export function BuyerRoutes() {
   )
 }
 
-// Caminhos das rotas de compradores
+// Caminhos das rotas de compradores expandidos
 export const buyerPaths = {
   login: '/login/comprador',
   dashboard: '/compradores/dashboard',
   solicitacoes: '/compradores/solicitacoes',
   aprovacoes: '/compradores/aprovacoes',
   pedidos: '/compradores/pedidos',
-  fornecedores: '/compradores/fornecedores',
+  fornecedores: '/compradores/fornecedores', // Rota legada
   relatorios: '/compradores/relatorios',
   perfil: '/compradores/perfil',
   notificacoes: '/compradores/notificacoes',
+  // Novos módulos de cadastro
+  cadastros: {
+    produtos: '/compradores/cadastros/produtos',
+    fornecedores: '/compradores/cadastros/fornecedores',
+    transportadoras: '/compradores/cadastros/transportadoras'
+  },
+  rastreamento: '/compradores/rastreamento',
   admin: {
     usuarios: '/compradores/admin/usuarios',
     sistema: '/compradores/admin/sistema',

@@ -8,6 +8,20 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useBuyerContext } from '@/domains/buyer-dashboard/contexts/BuyerContext'
 import { useTheme, useThemeClasses } from '@/design-system/theme-provider/ThemeProvider'
+import { 
+  LayoutDashboard,
+  ShoppingCart,
+  CheckCircle,
+  Package,
+  Box,
+  Building2,
+  Truck,
+  MapPin,
+  BarChart3,
+  Settings,
+  Users,
+  Cog
+} from 'lucide-react'
 
 // Tipos
 interface BuyerDashboardLayoutProps {
@@ -23,102 +37,144 @@ interface MenuItem {
   badge?: number
   requiredRole?: string[]
   subItems?: MenuItem[]
+  group?: string
 }
 
-// Menu de Navegação
-const MENU_ITEMS: MenuItem[] = [
+interface MenuGroup {
+  id: string
+  label: string
+  items: MenuItem[]
+}
+
+// Menu de Navegação Expandido com Grupos
+const MENU_GROUPS: MenuGroup[] = [
   {
     id: 'dashboard',
-    label: 'Dashboard',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h6m2-4h6m-6-4h6m-6-4h6" />
-      </svg>
-    ),
-    path: '/compradores/dashboard'
-  },
-  {
-    id: 'solicitacoes',
-    label: 'Solicitações',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    ),
-    path: '/compradores/solicitacoes',
-    badge: 12
-  },
-  {
-    id: 'aprovacoes',
-    label: 'Aprovações',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    path: '/compradores/aprovacoes',
-    badge: 5,
-    requiredRole: ['aprovador', 'admin']
-  },
-  {
-    id: 'pedidos',
-    label: 'Pedidos',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-      </svg>
-    ),
-    path: '/compradores/pedidos',
-    requiredRole: ['comprador', 'admin']
-  },
-  {
-    id: 'fornecedores',
-    label: 'Fornecedores',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-      </svg>
-    ),
-    path: '/compradores/fornecedores',
-    requiredRole: ['comprador', 'admin']
-  },
-  {
-    id: 'relatorios',
-    label: 'Relatórios',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
-    path: '/compradores/relatorios'
-  },
-  {
-    id: 'admin',
-    label: 'Administração',
-    icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-    ),
-    path: '/compradores/admin',
-    requiredRole: ['admin'],
-    subItems: [
+    label: 'Dashboard & Analytics',
+    items: [
       {
-        id: 'usuarios',
-        label: 'Usuários',
-        icon: <span className="w-2 h-2 bg-current rounded-full" />,
-        path: '/compradores/admin/usuarios'
+        id: 'dashboard',
+        label: 'Dashboard',
+        icon: <LayoutDashboard className="w-5 h-5" />,
+        path: '/compradores/dashboard',
+        group: 'dashboard'
       },
       {
-        id: 'configuracoes',
-        label: 'Configurações',
-        icon: <span className="w-2 h-2 bg-current rounded-full" />,
-        path: '/compradores/admin/configuracoes'
+        id: 'relatorios',
+        label: 'Relatórios',
+        icon: <BarChart3 className="w-5 h-5" />,
+        path: '/compradores/relatorios',
+        group: 'dashboard'
+      }
+    ]
+  },
+  {
+    id: 'processes',
+    label: 'Processos',
+    items: [
+      {
+        id: 'solicitacoes',
+        label: 'Solicitações',
+        icon: <ShoppingCart className="w-5 h-5" />,
+        path: '/compradores/solicitacoes',
+        badge: 12,
+        group: 'processes'
+      },
+      {
+        id: 'aprovacoes',
+        label: 'Aprovações',
+        icon: <CheckCircle className="w-5 h-5" />,
+        path: '/compradores/aprovacoes',
+        badge: 5,
+        requiredRole: ['aprovador', 'admin'],
+        group: 'processes'
+      },
+      {
+        id: 'pedidos',
+        label: 'Pedidos',
+        icon: <Package className="w-5 h-5" />,
+        path: '/compradores/pedidos',
+        requiredRole: ['comprador', 'admin'],
+        group: 'processes'
+      }
+    ]
+  },
+  {
+    id: 'registry',
+    label: 'Cadastros',
+    items: [
+      {
+        id: 'produtos',
+        label: 'Produtos',
+        icon: <Box className="w-5 h-5" />,
+        path: '/compradores/cadastros/produtos',
+        requiredRole: ['comprador', 'admin'],
+        group: 'registry'
+      },
+      {
+        id: 'fornecedores',
+        label: 'Fornecedores',
+        icon: <Building2 className="w-5 h-5" />,
+        path: '/compradores/cadastros/fornecedores',
+        requiredRole: ['comprador', 'admin'],
+        group: 'registry'
+      },
+      {
+        id: 'transportadoras',
+        label: 'Transportadoras',
+        icon: <Truck className="w-5 h-5" />,
+        path: '/compradores/cadastros/transportadoras',
+        requiredRole: ['comprador', 'admin'],
+        group: 'registry'
+      }
+    ]
+  },
+  {
+    id: 'tracking',
+    label: 'Rastreamento',
+    items: [
+      {
+        id: 'entregas',
+        label: 'Rastreador de Entregas',
+        icon: <MapPin className="w-5 h-5" />,
+        path: '/compradores/rastreamento',
+        requiredRole: ['comprador', 'admin'],
+        group: 'tracking'
+      }
+    ]
+  },
+  {
+    id: 'system',
+    label: 'Sistema',
+    items: [
+      {
+        id: 'admin',
+        label: 'Administração',
+        icon: <Settings className="w-5 h-5" />,
+        path: '/compradores/admin',
+        requiredRole: ['admin'],
+        group: 'system',
+        subItems: [
+          {
+            id: 'usuarios',
+            label: 'Usuários',
+            icon: <Users className="w-4 h-4" />,
+            path: '/compradores/admin/usuarios'
+          },
+          {
+            id: 'configuracoes',
+            label: 'Configurações',
+            icon: <Cog className="w-4 h-4" />,
+            path: '/compradores/admin/configuracoes'
+          }
+        ]
       }
     ]
   }
 ]
+
+// Função para converter grupos em lista plana para compatibilidade
+const MENU_ITEMS: MenuItem[] = MENU_GROUPS.flatMap(group => group.items)
 
 export function BuyerDashboardLayout({ children, className = '' }: BuyerDashboardLayoutProps) {
   const location = useLocation()
@@ -138,6 +194,15 @@ export function BuyerDashboardLayout({ children, className = '' }: BuyerDashboar
     return item.requiredRole.includes(user?.papel || '')
   })
 
+  // Filtrar grupos baseado nas permissões
+  const filteredMenuGroups = MENU_GROUPS.map(group => ({
+    ...group,
+    items: group.items.filter(item => {
+      if (!item.requiredRole) return true
+      return item.requiredRole.includes(user?.papel || '')
+    })
+  })).filter(group => group.items.length > 0)
+
   // Verificar se item está ativo
   const isItemActive = (path: string) => {
     return location.pathname === path || location.pathname.startsWith(path + '/')
@@ -154,8 +219,8 @@ export function BuyerDashboardLayout({ children, className = '' }: BuyerDashboar
       {/* Sidebar */}
       <div 
         className={`
-          sidebar-buyer fixed lg:static inset-y-0 left-0 z-50 transition-all duration-300
-          ${sidebarCollapsed ? 'w-16' : 'w-64'}
+          sidebar-buyer fixed lg:static inset-y-0 left-0 z-50 transition-all duration-300 bg-slate-800 border-r border-slate-700
+          ${sidebarCollapsed ? 'w-16' : 'w-72'}
           ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
@@ -187,71 +252,98 @@ export function BuyerDashboardLayout({ children, className = '' }: BuyerDashboar
           </button>
         </div>
 
-        {/* Menu de Navegação */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {filteredMenuItems.map((item) => (
-            <div key={item.id}>
-              <Link
-                to={item.path}
-                className={`
-                  flex items-center px-3 py-2.5 text-sm rounded-lg transition-all duration-200
-                  ${isItemActive(item.path)
-                    ? 'bg-slate-700 text-white font-medium'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
-                  }
-                  ${sidebarCollapsed ? 'justify-center' : ''}
-                `}
-                title={sidebarCollapsed ? item.label : undefined}
-              >
-                {item.icon}
-                {!sidebarCollapsed && (
-                  <>
-                    <span className="ml-3 flex-1">{item.label}</span>
-                    {item.badge && (
-                      <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-medium bg-red-500 text-white rounded-full">
-                        {item.badge}
-                      </span>
-                    )}
-                    {item.subItems && (
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault()
-                          setExpandedSubmenu(
-                            expandedSubmenu === item.id ? null : item.id
-                          )
-                        }}
-                        className="ml-2 text-slate-400 hover:text-white"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={expandedSubmenu === item.id ? "M19 9l-7 7-7-7" : "M9 5l7 7-7 7"} />
-                        </svg>
-                      </button>
-                    )}
-                  </>
-                )}
-              </Link>
-              
-              {/* Submenu */}
-              {item.subItems && !sidebarCollapsed && expandedSubmenu === item.id && (
-                <div className="mt-1 ml-6 space-y-1">
-                  {item.subItems.map((subItem) => (
-                    <Link
-                      key={subItem.id}
-                      to={subItem.path}
-                      className={`
-                        flex items-center px-3 py-2 text-sm rounded-lg transition-colors
-                        ${isItemActive(subItem.path)
-                          ? 'bg-slate-700 text-white font-medium'
-                          : 'text-slate-400 hover:text-white hover:bg-slate-700/30'
-                        }
-                      `}
-                    >
-                      {subItem.icon}
-                      <span className="ml-3">{subItem.label}</span>
-                    </Link>
-                  ))}
+        {/* Menu de Navegação com Grupos */}
+        <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+          {filteredMenuGroups.map((group) => (
+            <div key={group.id} className="space-y-1">
+              {/* Label do Grupo */}
+              {!sidebarCollapsed && (
+                <div className="px-3 py-1">
+                  <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                    {group.label}
+                  </p>
                 </div>
               )}
+              
+              {/* Items do Grupo */}
+              <div className="space-y-1">
+                {group.items.map((item) => (
+                  <div key={item.id}>
+                    <Link
+                      to={item.path}
+                      className={`
+                        flex items-center px-3 py-2.5 text-sm rounded-lg transition-all duration-200 group
+                        ${isItemActive(item.path)
+                          ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium shadow-lg border-l-4 border-blue-400'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-700/50 hover:border-l-4 hover:border-slate-500'
+                        }
+                        ${sidebarCollapsed ? 'justify-center' : ''}
+                      `}
+                      title={sidebarCollapsed ? item.label : undefined}
+                    >
+                      <div className={`flex-shrink-0 ${isItemActive(item.path) ? 'text-white' : 'text-slate-400 group-hover:text-white'}`}>
+                        {item.icon}
+                      </div>
+                      {!sidebarCollapsed && (
+                        <>
+                          <span className="ml-3 flex-1 font-medium">{item.label}</span>
+                          {item.badge && (
+                            <span className="ml-2 inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-red-500 text-white rounded-full animate-pulse">
+                              {item.badge}
+                            </span>
+                          )}
+                          {item.subItems && (
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault()
+                                setExpandedSubmenu(
+                                  expandedSubmenu === item.id ? null : item.id
+                                )
+                              }}
+                              className="ml-2 text-slate-400 hover:text-white transition-transform duration-200"
+                            >
+                              <svg 
+                                className={`w-4 h-4 transition-transform duration-200 ${
+                                  expandedSubmenu === item.id ? 'rotate-180' : ''
+                                }`} 
+                                fill="none" 
+                                stroke="currentColor" 
+                                viewBox="0 0 24 24"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                              </svg>
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </Link>
+                    
+                    {/* Submenu */}
+                    {item.subItems && !sidebarCollapsed && expandedSubmenu === item.id && (
+                      <div className="mt-2 ml-6 space-y-1 border-l border-slate-600 pl-4">
+                        {item.subItems.map((subItem) => (
+                          <Link
+                            key={subItem.id}
+                            to={subItem.path}
+                            className={`
+                              flex items-center px-3 py-2 text-sm rounded-lg transition-colors group
+                              ${isItemActive(subItem.path)
+                                ? 'bg-slate-700 text-white font-medium border-l-2 border-blue-400'
+                                : 'text-slate-400 hover:text-white hover:bg-slate-700/30'
+                              }
+                            `}
+                          >
+                            <div className="flex-shrink-0">
+                              {subItem.icon}
+                            </div>
+                            <span className="ml-3 text-sm">{subItem.label}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </nav>
@@ -297,7 +389,25 @@ export function BuyerDashboardLayout({ children, className = '' }: BuyerDashboar
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
               <span className="text-gray-900 font-medium">
-                {filteredMenuItems.find(item => isItemActive(item.path))?.label || 'Página'}
+                {(() => {
+                  // Buscar item ativo em todos os grupos
+                  for (const group of filteredMenuGroups) {
+                    const activeItem = group.items.find(item => isItemActive(item.path))
+                    if (activeItem) {
+                      return activeItem.label
+                    }
+                    // Verificar submenus
+                    for (const item of group.items) {
+                      if (item.subItems) {
+                        const activeSubItem = item.subItems.find(subItem => isItemActive(subItem.path))
+                        if (activeSubItem) {
+                          return `${item.label} / ${activeSubItem.label}`
+                        }
+                      }
+                    }
+                  }
+                  return 'Página'
+                })()}
               </span>
             </div>
 
