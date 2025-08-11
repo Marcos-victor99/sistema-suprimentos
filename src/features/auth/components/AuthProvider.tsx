@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer, useCallback } from 'react'
 import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
 import { supabase } from '@/shared/lib/supabase'
-import { AuthService } from '@/shared/lib/authService'
+import UnifiedAuthService from '@/lib/auth/UnifiedAuthService'
 import type { 
   AuthContextValue, 
   AuthState, 
@@ -204,35 +204,40 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     dispatch({ type: 'SET_LOADING', payload: false })
   }, [emitAuthEvent])
 
-  // Inicializar auth provider
+  // Inicializar auth provider - useRef para evitar dependências
   useEffect(() => {
     let isMounted = true
     let authListener: (() => void) | undefined
+    let isInitialized = false
 
     const initializeAuth = async () => {
+      // Prevenir múltiplas inicializações
+      if (isInitialized) return
+      isInitialized = true
+      
       try {
-        console.log('🔄 Inicializando AuthProvider...', { isDemo: AuthService.isDemoMode() })
+        console.log('🔄 Inicializando AuthProvider...', { isDemo: UnifiedAuthService.isDemoMode() })
 
-        if (AuthService.isDemoMode()) {
-          // Modo demo - usar AuthService
-          const demoUser = await AuthService.initialize()
+        if (UnifiedAuthService.isDemoMode()) {
+          // Modo demo - usar UnifiedAuthService
+          const demoUser = await UnifiedAuthService.initialize()
           
           if (isMounted) {
             if (demoUser) {
-              dispatch({ type: 'SET_SESSION', payload: AuthService.getCurrentSession() })
+              dispatch({ type: 'SET_SESSION', payload: UnifiedAuthService.getCurrentSession() })
               dispatch({ type: 'SET_USER', payload: demoUser })
-              emitAuthEvent('SIGNED_IN', AuthService.getCurrentSession(), demoUser)
+              emitAuthEvent('SIGNED_IN', UnifiedAuthService.getCurrentSession(), demoUser)
             }
           }
 
-          // Listener para mudanças do AuthService
-          authListener = AuthService.addListener((user) => {
+          // Listener para mudanças do UnifiedAuthService
+          authListener = UnifiedAuthService.addListener((user) => {
             if (!isMounted) return
             
             if (user) {
-              dispatch({ type: 'SET_SESSION', payload: AuthService.getCurrentSession() })
+              dispatch({ type: 'SET_SESSION', payload: UnifiedAuthService.getCurrentSession() })
               dispatch({ type: 'SET_USER', payload: user })
-              emitAuthEvent('SIGNED_IN', AuthService.getCurrentSession(), user)
+              emitAuthEvent('SIGNED_IN', UnifiedAuthService.getCurrentSession(), user)
             } else {
               dispatch({ type: 'RESET_AUTH' })
               emitAuthEvent('SIGNED_OUT', null, null)
@@ -268,7 +273,7 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     // Listener para mudanças de auth (apenas para modo Supabase)
     let subscription: any = null
     
-    if (!AuthService.isDemoMode()) {
+    if (!UnifiedAuthService.isDemoMode()) {
       const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (!isMounted) return
 
@@ -298,7 +303,8 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
       subscription?.unsubscribe()
       authListener?.()
     }
-  }, [handleSessionChange, emitAuthEvent])
+    // Array vazio para executar apenas uma vez na montagem
+  }, [])
 
   // Métodos de autenticação
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
@@ -306,7 +312,7 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
       dispatch({ type: 'SET_LOADING', payload: true })
       dispatch({ type: 'SET_ERROR', payload: null })
 
-      console.log('🔐 AuthProvider.signIn:', { email, isDemo: AuthService.isDemoMode() })
+      console.log('🔐 AuthProvider.signIn:', { email, isDemo: UnifiedAuthService.isDemoMode() })
 
       // Middleware antes do login
       if (middleware?.beforeSignIn) {
@@ -316,8 +322,8 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
         }
       }
 
-      // Usar AuthService para login (com fallback automático)
-      const result = await AuthService.signIn(email, password)
+      // Usar UnifiedAuthService para login (com fallback automático)
+      const result = await UnifiedAuthService.signIn(email, password)
 
       if (!result.success || !result.user) {
         const authError = result.error || new AuthError('Erro desconhecido no login')
@@ -357,7 +363,7 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     try {
       dispatch({ type: 'SET_LOADING', payload: true })
 
-      console.log('🚪 AuthProvider.signOut:', { isDemo: AuthService.isDemoMode() })
+      console.log('🚪 AuthProvider.signOut:', { isDemo: UnifiedAuthService.isDemoMode() })
 
       // Middleware antes do logout
       if (middleware?.beforeSignOut && state.user) {
@@ -365,8 +371,8 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
         if (!canProceed) return
       }
 
-      // Usar AuthService para logout (compatível com demo mode)
-      await AuthService.signOut()
+      // Usar UnifiedAuthService para logout (compatível com demo mode)
+      await UnifiedAuthService.signOut()
 
       // Estado será atualizado pelos listeners ou pela resposta do Supabase
       dispatch({ type: 'RESET_AUTH' })

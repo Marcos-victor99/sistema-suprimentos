@@ -3,7 +3,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ApprovalService } from '../services/ApprovalService'
+import { ApprovalServiceAdapter } from '@/lib/database/ServiceAdapter'
 import type { 
   UseApprovalQueueParams,
   AprovacaoResumo,
@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 export function useApprovalQueue(params: UseApprovalQueueParams = {}) {
   return useQuery({
     queryKey: ['approval-queue', params],
-    queryFn: () => ApprovalService.getApprovalQueue(params),
+    queryFn: () => ApprovalServiceAdapter.getApprovalQueue(params),
     select: (data) => data.data,
     refetchInterval: 30000, // Refetch every 30 seconds
     staleTime: 10000, // Consider data stale after 10 seconds
@@ -25,7 +25,7 @@ export function useApprovalQueue(params: UseApprovalQueueParams = {}) {
 export function useApprovalDashboard() {
   return useQuery({
     queryKey: ['approval-dashboard'],
-    queryFn: () => ApprovalService.getDashboardData(),
+    queryFn: () => ApprovalServiceAdapter.getDashboardData(),
     select: (data) => data.data,
     refetchInterval: 60000, // Refetch every minute
     staleTime: 30000,
@@ -37,7 +37,7 @@ export function useApproveRequest() {
 
   return useMutation({
     mutationFn: ({ solicitacaoId, form }: { solicitacaoId: string; form: FormularioAprovacao }) =>
-      ApprovalService.approveRequest(solicitacaoId, form),
+      ApprovalServiceAdapter.approveRequest(solicitacaoId, form),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Solicitação aprovada com sucesso')
@@ -60,7 +60,7 @@ export function useRejectRequest() {
 
   return useMutation({
     mutationFn: ({ solicitacaoId, form }: { solicitacaoId: string; form: FormularioAprovacao }) =>
-      ApprovalService.rejectRequest(solicitacaoId, form),
+      ApprovalServiceAdapter.rejectRequest(solicitacaoId, form),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Solicitação rejeitada')
@@ -82,7 +82,7 @@ export function useRequestMoreInfo() {
 
   return useMutation({
     mutationFn: ({ solicitacaoId, form }: { solicitacaoId: string; form: FormularioAprovacao }) =>
-      ApprovalService.requestMoreInfo(solicitacaoId, form),
+      ApprovalServiceAdapter.requestMoreInfo(solicitacaoId, form),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Informações solicitadas ao solicitante')
@@ -99,7 +99,7 @@ export function useBulkApprovalActions() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (acao: AcaoLoteAprovacao) => ApprovalService.bulkAction(acao),
+    mutationFn: (acao: AcaoLoteAprovacao) => ApprovalServiceAdapter.bulkAction(acao),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Operação em lote concluída')
@@ -119,7 +119,7 @@ export function useBulkApprovalActions() {
 export function useWorkflowTimeline(solicitacaoId: string) {
   return useQuery({
     queryKey: ['workflow-timeline', solicitacaoId],
-    queryFn: () => ApprovalService.getWorkflowTimeline(solicitacaoId),
+    queryFn: () => ApprovalServiceAdapter.getWorkflowTimeline(solicitacaoId),
     select: (data) => data.data,
     enabled: !!solicitacaoId,
   })
@@ -128,7 +128,7 @@ export function useWorkflowTimeline(solicitacaoId: string) {
 export function useApprovalNotifications(userId: string) {
   return useQuery({
     queryKey: ['approval-notifications', userId],
-    queryFn: () => ApprovalService.getNotifications(userId),
+    queryFn: () => ApprovalServiceAdapter.getNotifications(userId),
     select: (data) => data.data,
     enabled: !!userId,
     refetchInterval: 30000, // Check for new notifications every 30 seconds
@@ -138,7 +138,7 @@ export function useApprovalNotifications(userId: string) {
 export function useApproverMetrics(approverId: string, periodo: { inicio: string; fim: string }) {
   return useQuery({
     queryKey: ['approver-metrics', approverId, periodo],
-    queryFn: () => ApprovalService.getApproverMetrics(approverId, periodo),
+    queryFn: () => ApprovalServiceAdapter.getApproverMetrics(approverId, periodo),
     select: (data) => data.data,
     enabled: !!approverId && !!periodo.inicio && !!periodo.fim,
   })

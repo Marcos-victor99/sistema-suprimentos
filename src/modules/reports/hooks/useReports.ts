@@ -3,7 +3,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ReportService } from '../services/ReportService'
+import { ReportServiceAdapter } from '@/lib/database/ServiceAdapter'
 import type { 
   UseReportsParams,
   UseDashboardParams,
@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 export function useExecutiveDashboard(periodo?: { inicio: string; fim: string }) {
   return useQuery({
     queryKey: ['executive-dashboard', periodo],
-    queryFn: () => ReportService.getExecutiveDashboard(periodo),
+    queryFn: () => ReportServiceAdapter.getExecutiveDashboard(periodo),
     select: (data) => data.data,
     refetchInterval: 300000, // Refetch every 5 minutes
     staleTime: 120000, // Consider stale after 2 minutes
@@ -26,7 +26,7 @@ export function useExecutiveDashboard(periodo?: { inicio: string; fim: string })
 export function usePurchaseDashboard(periodo?: { inicio: string; fim: string }) {
   return useQuery({
     queryKey: ['purchase-dashboard', periodo],
-    queryFn: () => ReportService.getPurchaseDashboard(periodo),
+    queryFn: () => ReportServiceAdapter.getPurchaseDashboard(periodo),
     select: (data) => data.data,
     refetchInterval: 300000,
     staleTime: 120000,
@@ -37,7 +37,7 @@ export function useGenerateReport() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (config: ConfiguracaoRelatorio) => ReportService.generateCustomReport(config),
+    mutationFn: (config: ConfiguracaoRelatorio) => ReportServiceAdapter.generateCustomReport(config),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Relatório gerado com sucesso')
@@ -59,7 +59,7 @@ export function useExportReport() {
     mutationFn: ({ relatorioId, formato }: { 
       relatorioId: string; 
       formato: FormatoExportacao 
-    }) => ReportService.exportReport(relatorioId, formato),
+    }) => ReportServiceAdapter.exportReport(relatorioId, formato),
     onSuccess: (data) => {
       if (data.success) {
         // Trigger download
@@ -85,7 +85,7 @@ export function useExportReport() {
 export function useReportHistory(userId?: string) {
   return useQuery({
     queryKey: ['report-history', userId],
-    queryFn: () => ReportService.getReportHistory(userId),
+    queryFn: () => ReportServiceAdapter.getReportHistory(userId),
     select: (data) => data.data,
     staleTime: 300000, // 5 minutes
   })
@@ -94,7 +94,7 @@ export function useReportHistory(userId?: string) {
 export function useSavedReports(userId: string) {
   return useQuery({
     queryKey: ['saved-reports', userId],
-    queryFn: () => ReportService.getSavedReports(userId),
+    queryFn: () => ReportServiceAdapter.getSavedReports(userId),
     select: (data) => data.data,
     enabled: !!userId,
     staleTime: 600000, // 10 minutes - saved reports don't change often
@@ -105,7 +105,7 @@ export function useSaveReportConfig() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (config: ConfiguracaoRelatorio) => ReportService.saveReportConfig(config),
+    mutationFn: (config: ConfiguracaoRelatorio) => ReportServiceAdapter.saveReportConfig(config),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Configuração salva com sucesso')
@@ -123,7 +123,7 @@ export function useSaveReportConfig() {
 
 export function useAuditReport() {
   return useMutation({
-    mutationFn: (filtros: FiltrosRelatorio) => ReportService.generateAuditReport(filtros),
+    mutationFn: (filtros: FiltrosRelatorio) => ReportServiceAdapter.generateAuditReport(filtros),
     onSuccess: (data) => {
       if (!data.success) {
         toast.error(data.error || 'Erro ao gerar relatório de auditoria')
@@ -144,7 +144,7 @@ export function useComparativeReport() {
     }: {
       periodoAtual: { inicio: string; fim: string }
       periodoAnterior: { inicio: string; fim: string }
-    }) => ReportService.generateComparative(periodoAtual, periodoAnterior),
+    }) => ReportServiceAdapter.generateComparative(periodoAtual, periodoAnterior),
     onSuccess: (data) => {
       if (!data.success) {
         toast.error(data.error || 'Erro ao gerar comparativo')
@@ -166,11 +166,11 @@ export function useDynamicDashboard(params: UseDashboardParams) {
     queryFn: () => {
       switch (tipo) {
         case 'executivo':
-          return ReportService.getExecutiveDashboard(periodo)
+          return ReportServiceAdapter.getExecutiveDashboard(periodo)
         case 'compras':
-          return ReportService.getPurchaseDashboard(periodo)
+          return ReportServiceAdapter.getPurchaseDashboard(periodo)
         default:
-          return ReportService.getExecutiveDashboard(periodo)
+          return ReportServiceAdapter.getExecutiveDashboard(periodo)
       }
     },
     select: (data) => data.data,
@@ -275,11 +275,11 @@ export function useRealTimeMetrics(params: UseDashboardParams) {
     queryFn: () => {
       switch (params.tipo) {
         case 'executivo':
-          return ReportService.getExecutiveDashboard(params.periodo)
+          return ReportServiceAdapter.getExecutiveDashboard(params.periodo)
         case 'compras':
-          return ReportService.getPurchaseDashboard(params.periodo)
+          return ReportServiceAdapter.getPurchaseDashboard(params.periodo)
         default:
-          return ReportService.getExecutiveDashboard(params.periodo)
+          return ReportServiceAdapter.getExecutiveDashboard(params.periodo)
       }
     },
     select: (data) => data.data,

@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, useLocation } from 'react-router-dom'
+import { BrowserRouter, useLocation, Navigate } from 'react-router-dom'
 
 import { AppProviders } from '@/app/providers/AppProviders'
 import { AppRouter } from '@/routing/AppRouter'
@@ -27,29 +27,14 @@ function AppWithConditionalProviders() {
   
   console.log('🚨 [DEBUG] Rota atual:', location.pathname, 'É rota de login:', isLoginRoute)
   
-  // ===== FORÇAR REDIRECIONAMENTO PARA LOGIN NA ROTA RAIZ =====
+  // ===== REDIRECIONAMENTO REACT ROUTER PARA LOGIN =====
   if (location.pathname === '/') {
-    console.log('🔒 [FORCE LOGIN] Forçando redirecionamento para login na rota raiz...')
-    console.log('🔒 [FORCE LOGIN] Ignorando qualquer estado de autenticação existente')
+    console.log('🔒 [LOGIN REDIRECT] Redirecionando para /login/comprador via React Router...')
+    console.log('🔒 [LOGIN REDIRECT] Usando Navigate component para manter estado React')
     
-    // Forçar redirecionamento para login independente do estado de autenticação
-    setTimeout(() => {
-      window.location.replace('/login.html')
-    }, 100)
-    
+    // Usar Navigate do React Router em vez de window.location.replace
     return (
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'center', 
-        minHeight: '100vh', 
-        background: '#f9fafb' 
-      }}>
-        <div style={{ textAlign: 'center' }}>
-          <p style={{ color: '#6b7280', fontWeight: '500' }}>Redirecionando para login...</p>
-          <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '8px' }}>Validação obrigatória</p>
-        </div>
-      </div>
+      <Navigate to="/login/comprador" replace />
     )
   }
   

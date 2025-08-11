@@ -3,7 +3,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { OrderService } from '../services/OrderService'
+import { OrderServiceAdapter } from '@/lib/database/ServiceAdapter'
 import type { 
   UseOrdersParams,
   UseOrderTrackingParams,
@@ -15,7 +15,7 @@ import { toast } from 'sonner'
 export function useOrders(params: UseOrdersParams = {}) {
   return useQuery({
     queryKey: ['orders', params],
-    queryFn: () => OrderService.getOrders(params),
+    queryFn: () => OrderServiceAdapter.getOrders(params),
     select: (data) => data.data,
     refetchInterval: params.auto_refresh ? 60000 : undefined,
     staleTime: 30000,
@@ -25,7 +25,7 @@ export function useOrders(params: UseOrdersParams = {}) {
 export function useOrdersDashboard() {
   return useQuery({
     queryKey: ['orders-dashboard'],
-    queryFn: () => OrderService.getDashboardData(),
+    queryFn: () => OrderServiceAdapter.getDashboardData(),
     select: (data) => data.data,
     refetchInterval: 120000, // Refetch every 2 minutes
     staleTime: 60000,
@@ -35,7 +35,7 @@ export function useOrdersDashboard() {
 export function useApprovedRequests() {
   return useQuery({
     queryKey: ['approved-requests'],
-    queryFn: () => OrderService.getApprovedRequests(),
+    queryFn: () => OrderServiceAdapter.getApprovedRequests(),
     select: (data) => data.data,
     staleTime: 300000, // 5 minutes - approved requests don't change often
   })
@@ -45,7 +45,7 @@ export function useCreateOrder() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (form: FormularioPedido) => OrderService.createOrder(form),
+    mutationFn: (form: FormularioPedido) => OrderServiceAdapter.createOrder(form),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Pedido criado com sucesso')
@@ -72,7 +72,7 @@ export function useUpdateOrderStatus() {
       pedidoId: string; 
       status: string; 
       observacoes?: string 
-    }) => OrderService.updateOrderStatus(pedidoId, status, observacoes),
+    }) => OrderServiceAdapter.updateOrderStatus(pedidoId, status, observacoes),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Status atualizado com sucesso')
@@ -89,7 +89,7 @@ export function useUpdateOrderStatus() {
 export function useOrderTracking(params: UseOrderTrackingParams) {
   return useQuery({
     queryKey: ['order-tracking', params.pedido_id],
-    queryFn: () => OrderService.getOrderTracking(params.pedido_id),
+    queryFn: () => OrderServiceAdapter.getOrderTracking(params.pedido_id),
     select: (data) => data.data,
     enabled: !!params.pedido_id,
     refetchInterval: params.atualizar_automaticamente ? 60000 : undefined,
@@ -104,7 +104,7 @@ export function useUploadDocument() {
       pedidoId: string; 
       file: File; 
       tipo: string 
-    }) => OrderService.uploadDocument(pedidoId, file, tipo),
+    }) => OrderServiceAdapter.uploadDocument(pedidoId, file, tipo),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Documento enviado com sucesso')
@@ -122,7 +122,7 @@ export function useUploadDocument() {
 
 export function useGeneratePDF() {
   return useMutation({
-    mutationFn: (pedidoId: string) => OrderService.generatePDF(pedidoId),
+    mutationFn: (pedidoId: string) => OrderServiceAdapter.generatePDF(pedidoId),
     onSuccess: (data) => {
       if (data.success) {
         // Open PDF in new window
@@ -144,7 +144,7 @@ export function useSendOrderByEmail() {
     mutationFn: ({ pedidoId, emailData }: { 
       pedidoId: string; 
       emailData: any 
-    }) => OrderService.sendOrderByEmail(pedidoId, emailData),
+    }) => OrderServiceAdapter.sendOrderByEmail(pedidoId, emailData),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Pedido enviado por email')
@@ -161,7 +161,7 @@ export function useSendOrderByEmail() {
 
 export function useGroupBySupplierId() {
   return useMutation({
-    mutationFn: (solicitacaoIds: string[]) => OrderService.groupBySupplierId(solicitacaoIds),
+    mutationFn: (solicitacaoIds: string[]) => OrderServiceAdapter.groupBySupplierId(solicitacaoIds),
     onSuccess: (data) => {
       if (!data.success) {
         toast.error(data.error || 'Erro ao agrupar por fornecedor')

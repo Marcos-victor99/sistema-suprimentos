@@ -189,3 +189,4 @@ playwright/.cache/
 
 # MCP Configuration (contains sensitive tokens)
 .mcp.json
+/generated/prisma

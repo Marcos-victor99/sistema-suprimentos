@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 
 // Adicionar animação CSS inline
 if (typeof document !== 'undefined') {
@@ -66,32 +67,20 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({
 
     const checkAuthentication = async () => {
       try {
-        console.log('🔒 [AuthGuard] Forçando redirecionamento para login')
-        console.log('🔒 [AuthGuard] Ignorando qualquer estado de autenticação existente')
+        console.log('🔒 [AuthGuard] Redirecionando para /login/comprador via React Router')
+        console.log('🔒 [AuthGuard] Usando Navigate component para manter estado React')
         
-        // FORÇAR redirecionamento para login independente do estado de autenticação
+        // Definir como não autenticado para acionar o Navigate
         if (isMounted) {
           setAuthStatus('unauthenticated')
-          
-          // Redirecionar para login HTML imediatamente
-          setTimeout(() => {
-            window.location.replace('/login.html')
-          }, 100)
+          setIsChecking(false)
         }
         
       } catch (error) {
-        console.error('❌ [AuthGuard] Erro no redirecionamento forçado:', error)
+        console.error('❌ [AuthGuard] Erro na verificação de autenticação:', error)
         
         if (isMounted) {
           setAuthStatus('unauthenticated')
-          
-          // Em caso de erro, também redirecionar para login
-          setTimeout(() => {
-            window.location.replace('/login.html')
-          }, 100)
-        }
-      } finally {
-        if (isMounted) {
           setIsChecking(false)
         }
       }
@@ -126,9 +115,14 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({
     return <>{fallback}</>
   }
 
-  // Se chegou até aqui sem redirecionar, algo deu errado
-  // Mostrar loading enquanto o redirecionamento acontece
-  return <>{fallback}</>
+  // Se não autenticado, redirecionar via React Router
+  if (authStatus === 'unauthenticated') {
+    console.log('🔒 [AuthGuard] Redirecionando para /login/comprador...')
+    return <Navigate to="/login/comprador" replace />
+  }
+
+  // Se autenticado, renderizar children
+  return <>{children}</>
 }
 
 export default AuthGuard

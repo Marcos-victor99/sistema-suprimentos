@@ -160,8 +160,14 @@ export class UnifiedAuthService {
   // Construtor privado para Singleton
   private constructor() {
     this.configManager = AuthConfigManager
-    // Mover setupDebug para próximo tick para evitar erro de contexto
-    setTimeout(() => this.setupDebug(), 0)
+    // Chamar setupDebug no próximo tick usando arrow function
+    setTimeout(() => {
+      try {
+        this.setupDebug()
+      } catch (error) {
+        console.warn('[UnifiedAuth] Erro no setupDebug ignorado:', error)
+      }
+    }, 0)
   }
   
   // Setup do sistema de debug (arrow function para preservar contexto)

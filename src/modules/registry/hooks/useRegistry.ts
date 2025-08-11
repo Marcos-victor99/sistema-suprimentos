@@ -3,7 +3,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { RegistryService } from '../services/RegistryService'
+import { RegistryServiceAdapter } from '@/lib/database/ServiceAdapter'
 import type { 
   UsuarioAdmin,
   FornecedorAdmin,
@@ -18,7 +18,7 @@ import { toast } from 'sonner'
 export function useAdminDashboard(params: UseAdminDashboardParams = {}) {
   return useQuery({
     queryKey: ['admin-dashboard'],
-    queryFn: () => RegistryService.getAdminDashboard(),
+    queryFn: () => RegistryServiceAdapter.getAdminDashboard(),
     select: (data) => data.data,
     refetchInterval: params.refresh_interval || 300000, // 5 minutes default
     staleTime: 120000, // 2 minutes
@@ -29,7 +29,7 @@ export function useAdminDashboard(params: UseAdminDashboardParams = {}) {
 export function useUsers(params: UseRegistryParams<UsuarioAdmin> = { tipo: 'usuarios' }) {
   return useQuery({
     queryKey: ['users', params],
-    queryFn: () => RegistryService.getUsers(params),
+    queryFn: () => RegistryServiceAdapter.getUsers(params),
     select: (data) => data.data,
     staleTime: 300000, // 5 minutes
   })
@@ -39,7 +39,7 @@ export function useCreateUser() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (usuario: Partial<UsuarioAdmin>) => RegistryService.createUser(usuario),
+    mutationFn: (usuario: Partial<UsuarioAdmin>) => RegistryServiceAdapter.createUser(usuario),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Usuário criado com sucesso')
@@ -61,7 +61,7 @@ export function useUpdateUser() {
 
   return useMutation({
     mutationFn: ({ id, updates }: { id: string; updates: Partial<UsuarioAdmin> }) =>
-      RegistryService.updateUser(id, updates),
+      RegistryServiceAdapter.updateUser(id, updates),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Usuário atualizado com sucesso')
@@ -81,7 +81,7 @@ export function useUpdateUser() {
 export function useSuppliers(params: UseRegistryParams<FornecedorAdmin> = { tipo: 'fornecedores' }) {
   return useQuery({
     queryKey: ['suppliers', params],
-    queryFn: () => RegistryService.getSuppliers(params),
+    queryFn: () => RegistryServiceAdapter.getSuppliers(params),
     select: (data) => data.data,
     staleTime: 300000,
   })
@@ -91,7 +91,7 @@ export function useCreateSupplier() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (fornecedor: Partial<FornecedorAdmin>) => RegistryService.createSupplier(fornecedor),
+    mutationFn: (fornecedor: Partial<FornecedorAdmin>) => RegistryServiceAdapter.createSupplier(fornecedor),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Fornecedor criado com sucesso')
@@ -110,7 +110,7 @@ export function useCreateSupplier() {
 
 export function useValidateCNPJ() {
   return useMutation({
-    mutationFn: (cnpj: string) => RegistryService.validateCNPJ(cnpj),
+    mutationFn: (cnpj: string) => RegistryServiceAdapter.validateCNPJ(cnpj),
     onSuccess: (data) => {
       if (!data.success) {
         toast.error(data.error || 'CNPJ inválido')
@@ -127,7 +127,7 @@ export function useValidateCNPJ() {
 export function useCostCenters(params: UseRegistryParams<CentroCustoAdmin> = { tipo: 'centros_custo' }) {
   return useQuery({
     queryKey: ['cost-centers', params],
-    queryFn: () => RegistryService.getCostCenters(params),
+    queryFn: () => RegistryServiceAdapter.getCostCenters(params),
     select: (data) => data.data,
     staleTime: 600000, // 10 minutes - cost centers change less frequently
   })
@@ -138,7 +138,7 @@ export function useBulkOperation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (operacao: OperacaoLote) => RegistryService.bulkOperation(operacao),
+    mutationFn: (operacao: OperacaoLote) => RegistryServiceAdapter.bulkOperation(operacao),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Operação em lote concluída')
@@ -175,7 +175,7 @@ export function useImportCSV() {
       file: File; 
       tipo: string; 
       opcoes: any 
-    }) => RegistryService.importFromCSV(file, tipo, opcoes),
+    }) => RegistryServiceAdapter.importFromCSV(file, tipo, opcoes),
     onSuccess: (data) => {
       if (data.success) {
         toast.success(data.message || 'Importação iniciada com sucesso')
@@ -204,11 +204,11 @@ export function useRegistryEntity<T>(entityType: 'usuarios' | 'fornecedores' | '
     queryFn: () => {
       switch (entityType) {
         case 'usuarios':
-          return RegistryService.getUsers({ tipo: 'usuarios' })
+          return RegistryServiceAdapter.getUsers({ tipo: 'usuarios' })
         case 'fornecedores':
-          return RegistryService.getSuppliers({ tipo: 'fornecedores' })
+          return RegistryServiceAdapter.getSuppliers({ tipo: 'fornecedores' })
         case 'centros_custo':
-          return RegistryService.getCostCenters({ tipo: 'centros_custo' })
+          return RegistryServiceAdapter.getCostCenters({ tipo: 'centros_custo' })
         default:
           throw new Error(`Tipo de entidade não suportado: ${entityType}`)
       }
@@ -220,9 +220,9 @@ export function useRegistryEntity<T>(entityType: 'usuarios' | 'fornecedores' | '
     mutationFn: (entity: Partial<T>) => {
       switch (entityType) {
         case 'usuarios':
-          return RegistryService.createUser(entity as Partial<UsuarioAdmin>)
+          return RegistryServiceAdapter.createUser(entity as Partial<UsuarioAdmin>)
         case 'fornecedores':
-          return RegistryService.createSupplier(entity as Partial<FornecedorAdmin>)
+          return RegistryServiceAdapter.createSupplier(entity as Partial<FornecedorAdmin>)
         default:
           throw new Error(`Criação não implementada para: ${entityType}`)
       }
@@ -241,7 +241,7 @@ export function useRegistryEntity<T>(entityType: 'usuarios' | 'fornecedores' | '
     mutationFn: ({ id, updates }: { id: string; updates: Partial<T> }) => {
       switch (entityType) {
         case 'usuarios':
-          return RegistryService.updateUser(id, updates as Partial<UsuarioAdmin>)
+          return RegistryServiceAdapter.updateUser(id, updates as Partial<UsuarioAdmin>)
         default:
           throw new Error(`Atualização não implementada para: ${entityType}`)
       }
@@ -298,7 +298,7 @@ export function useUserPermissions() {
 export function useAdminActivityMonitor() {
   return useQuery({
     queryKey: ['admin-activity'],
-    queryFn: () => RegistryService.getAdminDashboard(),
+    queryFn: () => RegistryServiceAdapter.getAdminDashboard(),
     select: (data) => data.data?.atividades_recentes || [],
     refetchInterval: 60000, // Refetch every minute for activity monitoring
     staleTime: 30000,
@@ -309,7 +309,7 @@ export function useAdminActivityMonitor() {
 export function useSystemStats() {
   return useQuery({
     queryKey: ['system-stats'],
-    queryFn: () => RegistryService.getAdminDashboard(),
+    queryFn: () => RegistryServiceAdapter.getAdminDashboard(),
     select: (data) => data.data?.sistema,
     refetchInterval: 120000, // Refetch every 2 minutes
     staleTime: 60000,
