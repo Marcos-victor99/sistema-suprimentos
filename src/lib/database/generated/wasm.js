@@ -134,6 +134,7 @@ exports.Prisma.UsuarioScalarFieldEnum = {
   id: 'id',
   email: 'email',
   nome_completo: 'nome_completo',
+  password_hash: 'password_hash',
   telefone: 'telefone',
   departamento: 'departamento',
   papel: 'papel',
@@ -287,6 +288,7 @@ exports.Prisma.UsuarioOrderByRelevanceFieldEnum = {
   id: 'id',
   email: 'email',
   nome_completo: 'nome_completo',
+  password_hash: 'password_hash',
   telefone: 'telefone',
   departamento: 'departamento',
   centro_custo_id: 'centro_custo_id'

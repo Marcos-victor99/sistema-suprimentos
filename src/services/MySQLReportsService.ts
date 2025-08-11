@@ -3,7 +3,7 @@
  * Substitui ReportService (Supabase) por MySQLReportsService (Prisma)
  */
 
-import { PrismaClient } from '@/lib/database/generated'
+import { PrismaClient } from '@prisma/client'
 import { DataTypeConverter } from '@/lib/database/data-type-converter'
 import type {
   DashboardExecutivo,

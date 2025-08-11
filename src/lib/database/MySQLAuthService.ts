@@ -3,7 +3,7 @@
 
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { PrismaClient } from './generated'
+import { PrismaClient } from '@prisma/client'
 import type { Usuario, Role } from '../../shared/types'
 
 // Interfaces de autenticação

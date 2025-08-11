@@ -6,12 +6,9 @@
 // Serviços principais (importação sem dependência circular)
 export { UnifiedAuthService, authService, AuthService } from './services'
 
-// Sistema de configuração
-export { default as AuthConfigManager } from './AuthConfig'
-export type { AuthConfiguration, AuthMode } from './AuthConfig'
+// Sistema de configuração removido - usando configuração direta no UnifiedAuthService
 
-// AuthProvider simplificado
-export { AuthProvider as SimplifiedAuthProvider, useAuthContext as useSimplifiedAuthContext } from './SimplifiedAuthProvider'
+// AuthProvider simplificado removido - usando AuthProvider principal em features/auth
 
 // Sistema de tratamento de erros
 export { AuthErrorHandler } from './AuthErrorHandler'
@@ -43,15 +40,11 @@ export {
 } from './AuthQueries'
 
 
-// Hooks refatorados
-export { useAuth as useAuthRefactored, useAuthDebug as useAuthDebugRefactored } from './useAuthRefactored'
+// Hooks refatorados removidos
 
-// Ferramentas de debug avançado
-export { AuthDebugTools, useAuthDebug } from './AuthDebugTools'
-export type { AuthDebugInfo } from './AuthDebugTools'
+// Ferramentas de debug avançado removidas
 
-// Debug Dashboard e Error Tracking
-export { default as AuthDebugDashboard } from './components/AuthDebugDashboard'
+// Debug Dashboard e Error Tracking removidos
 export { 
   default as AuthErrorNotifications, 
   AuthErrorBadge

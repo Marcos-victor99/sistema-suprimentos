@@ -3,7 +3,7 @@
  * Coleta métricas, KPIs e dados agregados do dashboard
  */
 
-import { PrismaClient } from '@/lib/database/generated'
+import { PrismaClient } from '@prisma/client'
 import type { 
   Role, 
   StatusSolicitacao,

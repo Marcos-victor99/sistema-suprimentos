@@ -3,7 +3,7 @@
  * Substitui queries Supabase por Prisma com fluxo completo de 17 etapas
  */
 
-import { PrismaClient } from '@/lib/database/generated'
+import { PrismaClient } from '@prisma/client'
 import { DataTypeConverter } from '@/lib/database/data-type-converter'
 import type {
   Solicitacao,

@@ -3,7 +3,7 @@
  * Substitui RegistryService (Supabase) por MySQLRegistryService (Prisma)
  */
 
-import { PrismaClient } from '@/lib/database/generated'
+import { PrismaClient } from '@prisma/client'
 import type {
   UsuarioAdmin,
   FornecedorAdmin,

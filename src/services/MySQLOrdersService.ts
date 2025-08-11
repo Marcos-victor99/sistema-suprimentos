@@ -3,7 +3,7 @@
  * Gerencia todo o ciclo de vida dos pedidos: criação, aprovação, cotações, fornecedores
  */
 
-import { PrismaClient } from '@/lib/database/generated'
+import { PrismaClient } from '@prisma/client'
 import { DataTypeConverter } from '@/lib/database/data-type-converter'
 import type { 
   ApiResponse, 

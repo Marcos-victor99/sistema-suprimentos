@@ -62,6 +62,7 @@ model Usuario {
   id                String    @id @default(cuid())
   email            String    @unique
   nome_completo    String
+  password_hash    String?   // Hash da senha para autenticação MySQL
   telefone         String?
   departamento     String?
   papel            Role      @default(solicitante)

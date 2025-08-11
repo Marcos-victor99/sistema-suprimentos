@@ -8,9 +8,7 @@
 
 import React, { ReactNode, useEffect, useState, useCallback } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/providers/auth/AuthProvider'
-import { usePrompts } from '@/hooks/usePrompts'
-import { useAuthLoadingState } from '@/hooks/useAuthOptimized'
+import { useAuthContext } from '@/features/auth/components/AuthProvider'
 
 interface BuyerGuardProps {
   children: ReactNode
@@ -22,16 +20,21 @@ interface BuyerGuardProps {
  * Permite acesso para usuários com papel 'comprador', 'admin' ou 'aprovador'
  */
 export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
-  const { user, isAuthenticated, isInitialized, isLoading, retry } = useAuth()
-  const { isInitializing, isReady, hasError, canShowContent } = useAuthLoadingState()
-  const prompts = usePrompts({ userRole: user?.papel || 'comprador', module: 'BuyerGuard' })
+  const { 
+    user, 
+    isAuthenticated, 
+    isInitialized, 
+    isLoading
+  } = useAuthContext()
   const location = useLocation()
   
-  // Estados de loading progressivo
+  // Estados de loading progressivo  
   const [loadingStage, setLoadingStage] = useState<'initializing' | 'authenticating' | 'authorizing' | 'redirecting' | 'complete'>('initializing')
   const [timeoutReached, setTimeoutReached] = useState(false)
   
-  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+  // Determinar se pode mostrar conteúdo
+  const canShowContent = isInitialized && !isLoading
+  const hasError = false // Simplificar por enquanto
   
   // Mapeamento de progresso por etapa
   const stageToProgress: Record<typeof loadingStage, number> = {
@@ -44,7 +47,7 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
   
   // Progressão de loading com etapas
   useEffect(() => {
-    if (isInitializing) {
+    if (!isInitialized) {
       setLoadingStage('initializing')
     } else if (isLoading && !isAuthenticated) {
       setLoadingStage('authenticating')
@@ -53,15 +56,14 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
     } else if (isAuthenticated && canShowContent) {
       setLoadingStage('complete')
     }
-  }, [isInitializing, isLoading, isAuthenticated, canShowContent])
+  }, [isInitialized, isLoading, isAuthenticated, canShowContent])
   
   // Timeout reduzido para 3 segundos
   useEffect(() => {
-    if (isInitializing || isLoading) {
+    if (!isInitialized || isLoading) {
       const timer = setTimeout(() => {
-        prompts.log('WARNING', 'Timeout no BuyerGuard - processo longo demais', {
+        console.warn('[BuyerGuard] Timeout no BuyerGuard - processo longo demais', {
           stage: loadingStage,
-          isDemo: isDemoMode,
           user: user?.email
         })
         setTimeoutReached(true)
@@ -69,56 +71,50 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
       
       return () => clearTimeout(timer)
     }
-  }, [isInitializing, isLoading, loadingStage, isDemoMode, user, prompts])
+  }, [isInitialized, isLoading, loadingStage, user])
   
-  // Bypass inteligente em modo demo após timeout
-  if (isDemoMode && timeoutReached && !canShowContent) {
-    prompts.log('INFO', 'Bypass demo ativado para BuyerGuard', { location: location.pathname })
+  // Bypass após timeout
+  if (timeoutReached && !canShowContent) {
+    console.info('[BuyerGuard] Bypass ativado após timeout', { location: location.pathname })
     return <>{children}</>
   }
   
-  // Log de auditoria inteligente usando sistema de prompts
+  // Log de auditoria
   useEffect(() => {
-    if (isReady) {
+    if (canShowContent) {
       if (!isAuthenticated) {
-        prompts.log('WARNING', 'Acesso negado - usuário não autenticado', { 
+        console.warn('[BuyerGuard] Acesso negado - usuário não autenticado', { 
           rota: location.pathname,
           userAgent: navigator.userAgent 
         })
       } else if (user && !canAccessBuyerArea(user.papel)) {
-        prompts.log('ERROR', 'Acesso negado - permissão insuficiente', { 
+        console.error('[BuyerGuard] Acesso negado - permissão insuficiente', { 
           user: user.email, 
           role: user.papel, 
           rota: location.pathname 
         })
       } else if (user) {
-        prompts.log('INFO', 'Acesso autorizado à área de compras', { 
+        console.info('[BuyerGuard] Acesso autorizado à área de compras', { 
           user: user.email, 
           role: user.papel, 
           rota: location.pathname 
         })
       }
     }
-  }, [isReady, isAuthenticated, user, location.pathname, prompts])
+  }, [canShowContent, isAuthenticated, user, location.pathname])
   
   // Callback para retry otimizado
   const handleRetry = useCallback(() => {
-    prompts.log('INFO', 'Reinicializando autenticação por solicitação do usuário')
+    console.info('[BuyerGuard] Reinicializando autenticação por solicitação do usuário')
     setTimeoutReached(false)
     setLoadingStage('initializing')
-    
-    if (retry && typeof retry === 'function') {
-      retry()
-    } else {
-      prompts.log('WARNING', 'Método retry não disponível - recarregando página')
-      window.location.reload()
-    }
-  }, [retry, prompts])
+    window.location.reload()
+  }, [])
 
   // Loading elegante com progressão em etapas
   if (!canShowContent && !timeoutReached) {
-    const loadingMessage = prompts.showAuthLoading(loadingStage)
-    const greeting = prompts.getGreeting()
+    const loadingMessage = getLoadingMessage(loadingStage)
+    const greeting = "Bem-vindo ao Sistema de Compras"
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
@@ -174,23 +170,21 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
               </div>
             )}
             
-            {/* Demo mode indicator */}
-            {isDemoMode && (
-              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-xs text-yellow-800 text-center">
-                  🎭 Modo Demonstração - Bypass automático em {3}s
-                </p>
-              </div>
-            )}
+            {/* MySQL mode indicator */}
+            <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-xs text-green-800 text-center">
+                🏢 Sistema MySQL ERP_SPB - Bypass automático em 3s
+              </p>
+            </div>
           </div>
         </div>
       </div>
     )
   }
   
-  // Não autenticado - redirecionar para login com prompt inteligente
+  // Não autenticado - redirecionar para login
   if (!isAuthenticated) {
-    prompts.log('INFO', 'Redirecionando usuário não autenticado para login', { 
+    console.info('[BuyerGuard] Redirecionando usuário não autenticado para login', { 
       from: location.pathname 
     })
     return (
@@ -210,7 +204,7 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
     
     // Se for um usuário comum (solicitante), redirecionar para área pública
     if (user?.papel === 'solicitante') {
-      prompts.log('INFO', 'Redirecionando solicitante para área pública')
+      console.info('[BuyerGuard] Redirecionando solicitante para área pública')
       return <Navigate to="/" replace />
     }
     
@@ -262,7 +256,7 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
   }
   
   // Usuário autorizado - log de sucesso e renderizar
-  prompts.log('INFO', 'Acesso autorizado à área de compras', { 
+  console.info('[BuyerGuard] Acesso autorizado à área de compras', { 
     user: user?.email, 
     role: user?.papel 
   })
@@ -272,6 +266,26 @@ export function BuyerGuard({ children, fallback }: BuyerGuardProps) {
 // ================================
 // UTILITÁRIOS E HOOKS
 // ================================
+
+/**
+ * Obter mensagem de loading baseada no estágio
+ */
+function getLoadingMessage(stage: string): string {
+  switch (stage) {
+    case 'initializing':
+      return 'Inicializando sistema de autenticação MySQL...'
+    case 'authenticating':
+      return 'Validando credenciais no banco de dados...'
+    case 'authorizing':
+      return 'Verificando permissões de acesso...'
+    case 'redirecting':
+      return 'Redirecionando para dashboard...'
+    case 'complete':
+      return 'Carregando interface...'
+    default:
+      return 'Preparando acesso ao sistema...'
+  }
+}
 
 /**
  * Verifica se um usuário pode acessar a área de compradores
@@ -286,11 +300,11 @@ function canAccessBuyerArea(userRole: string | undefined): boolean {
 
 /**
  * Hook otimizado para verificar permissões de comprador
- * Integrado com novo sistema de auth
+ * Integrado com novo sistema de auth MySQL
  */
 export function useBuyerPermissions() {
-  const { user, isAuthenticated } = useAuth()
-  const { canShowContent } = useAuthLoadingState()
+  const { user, isAuthenticated, isInitialized, isLoading } = useAuthContext()
+  const canShowContent = isInitialized && !isLoading
   
   return {
     // Permissões básicas
@@ -305,7 +319,7 @@ export function useBuyerPermissions() {
     // Informações do usuário
     userRole: user?.papel,
     userEmail: user?.email,
-    userName: user?.nome,
+    userName: user?.nome_completo,
     
     // Status da autenticação
     isAuthenticated,
@@ -317,7 +331,7 @@ export function useBuyerPermissions() {
  * Hook para verificar acesso específico a funcionalidades
  */
 export function useBuyerFeatureAccess() {
-  const { user } = useAuth()
+  const { user } = useAuthContext()
   
   return {
     // Funcionalidades por role

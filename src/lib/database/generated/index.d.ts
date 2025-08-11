@@ -2982,6 +2982,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     nome_completo: string | null
+    password_hash: string | null
     telefone: string | null
     departamento: string | null
     papel: $Enums.Role | null
@@ -2995,6 +2996,7 @@ export namespace Prisma {
     id: string | null
     email: string | null
     nome_completo: string | null
+    password_hash: string | null
     telefone: string | null
     departamento: string | null
     papel: $Enums.Role | null
@@ -3008,6 +3010,7 @@ export namespace Prisma {
     id: number
     email: number
     nome_completo: number
+    password_hash: number
     telefone: number
     departamento: number
     papel: number
@@ -3023,6 +3026,7 @@ export namespace Prisma {
     id?: true
     email?: true
     nome_completo?: true
+    password_hash?: true
     telefone?: true
     departamento?: true
     papel?: true
@@ -3036,6 +3040,7 @@ export namespace Prisma {
     id?: true
     email?: true
     nome_completo?: true
+    password_hash?: true
     telefone?: true
     departamento?: true
     papel?: true
@@ -3049,6 +3054,7 @@ export namespace Prisma {
     id?: true
     email?: true
     nome_completo?: true
+    password_hash?: true
     telefone?: true
     departamento?: true
     papel?: true
@@ -3135,6 +3141,7 @@ export namespace Prisma {
     id: string
     email: string
     nome_completo: string
+    password_hash: string | null
     telefone: string | null
     departamento: string | null
     papel: $Enums.Role
@@ -3165,6 +3172,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     nome_completo?: boolean
+    password_hash?: boolean
     telefone?: boolean
     departamento?: boolean
     papel?: boolean
@@ -3187,6 +3195,7 @@ export namespace Prisma {
     id?: boolean
     email?: boolean
     nome_completo?: boolean
+    password_hash?: boolean
     telefone?: boolean
     departamento?: boolean
     papel?: boolean
@@ -3196,7 +3205,7 @@ export namespace Prisma {
     data_atualizacao?: boolean
   }
 
-  export type UsuarioOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "nome_completo" | "telefone" | "departamento" | "papel" | "centro_custo_id" | "ativo" | "data_criacao" | "data_atualizacao", ExtArgs["result"]["usuario"]>
+  export type UsuarioOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "nome_completo" | "password_hash" | "telefone" | "departamento" | "papel" | "centro_custo_id" | "ativo" | "data_criacao" | "data_atualizacao", ExtArgs["result"]["usuario"]>
   export type UsuarioInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     centro_custo?: boolean | CentrosCustoDefaultArgs<ExtArgs>
     solicitacoes_criadas?: boolean | Usuario$solicitacoes_criadasArgs<ExtArgs>
@@ -3221,6 +3230,7 @@ export namespace Prisma {
       id: string
       email: string
       nome_completo: string
+      password_hash: string | null
       telefone: string | null
       departamento: string | null
       papel: $Enums.Role
@@ -3606,6 +3616,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Usuario", 'String'>
     readonly email: FieldRef<"Usuario", 'String'>
     readonly nome_completo: FieldRef<"Usuario", 'String'>
+    readonly password_hash: FieldRef<"Usuario", 'String'>
     readonly telefone: FieldRef<"Usuario", 'String'>
     readonly departamento: FieldRef<"Usuario", 'String'>
     readonly papel: FieldRef<"Usuario", 'Role'>
@@ -13454,6 +13465,7 @@ export namespace Prisma {
     id: 'id',
     email: 'email',
     nome_completo: 'nome_completo',
+    password_hash: 'password_hash',
     telefone: 'telefone',
     departamento: 'departamento',
     papel: 'papel',
@@ -13649,6 +13661,7 @@ export namespace Prisma {
     id: 'id',
     email: 'email',
     nome_completo: 'nome_completo',
+    password_hash: 'password_hash',
     telefone: 'telefone',
     departamento: 'departamento',
     centro_custo_id: 'centro_custo_id'
@@ -13943,6 +13956,7 @@ export namespace Prisma {
     id?: StringFilter<"Usuario"> | string
     email?: StringFilter<"Usuario"> | string
     nome_completo?: StringFilter<"Usuario"> | string
+    password_hash?: StringNullableFilter<"Usuario"> | string | null
     telefone?: StringNullableFilter<"Usuario"> | string | null
     departamento?: StringNullableFilter<"Usuario"> | string | null
     papel?: EnumRoleFilter<"Usuario"> | $Enums.Role
@@ -13962,6 +13976,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     nome_completo?: SortOrder
+    password_hash?: SortOrderInput | SortOrder
     telefone?: SortOrderInput | SortOrder
     departamento?: SortOrderInput | SortOrder
     papel?: SortOrder
@@ -13985,6 +14000,7 @@ export namespace Prisma {
     OR?: UsuarioWhereInput[]
     NOT?: UsuarioWhereInput | UsuarioWhereInput[]
     nome_completo?: StringFilter<"Usuario"> | string
+    password_hash?: StringNullableFilter<"Usuario"> | string | null
     telefone?: StringNullableFilter<"Usuario"> | string | null
     departamento?: StringNullableFilter<"Usuario"> | string | null
     papel?: EnumRoleFilter<"Usuario"> | $Enums.Role
@@ -14004,6 +14020,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     nome_completo?: SortOrder
+    password_hash?: SortOrderInput | SortOrder
     telefone?: SortOrderInput | SortOrder
     departamento?: SortOrderInput | SortOrder
     papel?: SortOrder
@@ -14023,6 +14040,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Usuario"> | string
     email?: StringWithAggregatesFilter<"Usuario"> | string
     nome_completo?: StringWithAggregatesFilter<"Usuario"> | string
+    password_hash?: StringNullableWithAggregatesFilter<"Usuario"> | string | null
     telefone?: StringNullableWithAggregatesFilter<"Usuario"> | string | null
     departamento?: StringNullableWithAggregatesFilter<"Usuario"> | string | null
     papel?: EnumRoleWithAggregatesFilter<"Usuario"> | $Enums.Role
@@ -14893,6 +14911,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -14911,6 +14930,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -14929,6 +14949,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -14947,6 +14968,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -14965,6 +14987,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -14978,6 +15001,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -14990,6 +15014,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -16067,6 +16092,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     nome_completo?: SortOrder
+    password_hash?: SortOrder
     telefone?: SortOrder
     departamento?: SortOrder
     papel?: SortOrder
@@ -16080,6 +16106,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     nome_completo?: SortOrder
+    password_hash?: SortOrder
     telefone?: SortOrder
     departamento?: SortOrder
     papel?: SortOrder
@@ -16093,6 +16120,7 @@ export namespace Prisma {
     id?: SortOrder
     email?: SortOrder
     nome_completo?: SortOrder
+    password_hash?: SortOrder
     telefone?: SortOrder
     departamento?: SortOrder
     papel?: SortOrder
@@ -17925,6 +17953,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -17942,6 +17971,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -18038,6 +18068,7 @@ export namespace Prisma {
     id?: StringFilter<"Usuario"> | string
     email?: StringFilter<"Usuario"> | string
     nome_completo?: StringFilter<"Usuario"> | string
+    password_hash?: StringNullableFilter<"Usuario"> | string | null
     telefone?: StringNullableFilter<"Usuario"> | string | null
     departamento?: StringNullableFilter<"Usuario"> | string | null
     papel?: EnumRoleFilter<"Usuario"> | $Enums.Role
@@ -18587,6 +18618,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -18604,6 +18636,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -18826,6 +18859,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -18843,6 +18877,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19239,6 +19274,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19256,6 +19292,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19340,6 +19377,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19357,6 +19395,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19644,6 +19683,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19661,6 +19701,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19792,6 +19833,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19809,6 +19851,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19826,6 +19869,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19843,6 +19887,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19876,6 +19921,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19893,6 +19939,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19910,6 +19957,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19927,6 +19975,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -19960,6 +20009,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19977,6 +20027,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -19994,6 +20045,7 @@ export namespace Prisma {
     id?: string
     email: string
     nome_completo: string
+    password_hash?: string | null
     telefone?: string | null
     departamento?: string | null
     papel?: $Enums.Role
@@ -20021,6 +20073,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -20038,6 +20091,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
@@ -20055,6 +20109,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     nome_completo?: StringFieldUpdateOperationsInput | string
+    password_hash?: NullableStringFieldUpdateOperationsInput | string | null
     telefone?: NullableStringFieldUpdateOperationsInput | string | null
     departamento?: NullableStringFieldUpdateOperationsInput | string | null
     papel?: EnumRoleFieldUpdateOperationsInput | $Enums.Role

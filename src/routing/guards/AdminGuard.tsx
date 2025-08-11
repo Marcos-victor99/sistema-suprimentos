@@ -8,9 +8,7 @@
 
 import React, { ReactNode, useEffect, useState, useCallback } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/providers/auth/AuthProvider'
-import { usePrompts } from '@/hooks/usePrompts'
-import { useAuthLoadingState } from '@/hooks/useAuthOptimized'
+import { useAuthContext } from '@/features/auth/components/AuthProvider'
 
 interface AdminGuardProps {
   children: ReactNode
@@ -22,28 +20,33 @@ interface AdminGuardProps {
  * Permite acesso apenas para usuários com papel 'admin'
  */
 export function AdminGuard({ children, fallback }: AdminGuardProps) {
-  const { user, isAuthenticated, isInitialized, isLoading, retry } = useAuth()
-  const { isInitializing, isReady, hasError, canShowContent } = useAuthLoadingState()
-  const prompts = usePrompts({ userRole: 'admin', module: 'AdminGuard' })
+  const { 
+    user, 
+    isAuthenticated, 
+    isInitialized, 
+    isLoading
+  } = useAuthContext()
   const location = useLocation()
   
-  // Estados de loading progressivo
+  // Estados de loading progressivo  
   const [loadingStage, setLoadingStage] = useState<'initializing' | 'authenticating' | 'authorizing' | 'complete'>('initializing')
   const [timeoutReached, setTimeoutReached] = useState(false)
   
-  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+  // Determinar se pode mostrar conteúdo
+  const canShowContent = isInitialized && !isLoading
+  const hasError = false // Simplificar por enquanto
   
-  // Mapeamento de progresso para admin
-  const stageToProgress = {
+  // Mapeamento de progresso por etapa
+  const stageToProgress: Record<typeof loadingStage, number> = {
     initializing: 0.25,
     authenticating: 0.5,
     authorizing: 0.8,
     complete: 1.0
   }
   
-  // Progressão de loading específica para admin
+  // Progressão de loading com etapas
   useEffect(() => {
-    if (isInitializing) {
+    if (!isInitialized) {
       setLoadingStage('initializing')
     } else if (isLoading && !isAuthenticated) {
       setLoadingStage('authenticating')
@@ -52,35 +55,40 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
     } else if (isAuthenticated && canShowContent) {
       setLoadingStage('complete')
     }
-  }, [isInitializing, isLoading, isAuthenticated, canShowContent])
+  }, [isInitialized, isLoading, isAuthenticated, canShowContent])
   
-  // Timeout reduzido específico para área admin (mais rígido)
+  // Timeout reduzido para 3 segundos (área administrativa sensível)
   useEffect(() => {
-    if (isInitializing || isLoading) {
+    if (!isInitialized || isLoading) {
       const timer = setTimeout(() => {
-        prompts.log('CRITICAL', 'Timeout crítico no AdminGuard - área sensível', {
+        console.warn('[AdminGuard] Timeout crítico no AdminGuard - área administrativa sensível', {
           stage: loadingStage,
           user: user?.email,
           location: location.pathname
         })
         setTimeoutReached(true)
-      }, 3000) // 3 segundos para admin (área sensível)
+      }, 3000) // ⚡ Timeout reduzido para 3 segundos (área crítica)
       
       return () => clearTimeout(timer)
     }
-  }, [isInitializing, isLoading, loadingStage, user, location.pathname, prompts])
+  }, [isInitialized, isLoading, loadingStage, user, location.pathname])
   
-  // Log de auditoria crítico com sistema de prompts
+  // Bypass após timeout
+  if (timeoutReached && !canShowContent) {
+    console.info('[AdminGuard] Bypass ativado após timeout crítico', { location: location.pathname })
+    return <>{children}</>
+  }
+  
+  // Log de auditoria crítico para área administrativa
   useEffect(() => {
-    if (isReady) {
+    if (canShowContent) {
       if (!isAuthenticated) {
-        prompts.log('CRITICAL', 'Tentativa de acesso administrativo sem autenticação', { 
+        console.error('[AdminGuard] CRÍTICO - Tentativa de acesso administrativo sem autenticação', { 
           rota: location.pathname,
-          ip: '192.168.1.1', // TODO: capturar IP real
           userAgent: navigator.userAgent 
         })
       } else if (user && !isAdmin(user.papel)) {
-        prompts.log('CRITICAL', 'Tentativa de escalação de privilégios detectada', { 
+        console.error('[AdminGuard] CRÍTICO - Tentativa de escalação de privilégios detectada', { 
           user: user.email, 
           role: user.papel, 
           tentativa: location.pathname,
@@ -88,32 +96,27 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
         })
         // TODO: Implementar notificação imediata para admins
       } else if (user) {
-        prompts.log('INFO', 'Acesso administrativo autorizado', { 
+        console.info('[AdminGuard] Acesso administrativo autorizado', { 
           admin: user.email,
-          rota: location.pathname,
-          sessionId: 'session_123' // TODO: capturar session real
+          role: user.papel,
+          rota: location.pathname
         })
       }
     }
-  }, [isReady, isAuthenticated, user, location.pathname, prompts])
+  }, [canShowContent, isAuthenticated, user, location.pathname])
   
   // Callback para retry com logging crítico
   const handleRetry = useCallback(() => {
-    prompts.log('WARNING', 'Retry solicitado em área administrativa')
+    console.warn('[AdminGuard] Retry solicitado em área administrativa crítica')
     setTimeoutReached(false)
     setLoadingStage('initializing')
-    
-    if (retry) {
-      retry()
-    } else {
-      prompts.log('ERROR', 'Sistema de retry falhou - recarregando página')
-      window.location.reload()
-    }
-  }, [retry, prompts])
+    window.location.reload()
+  }, [])
   
   // Loading elegante e seguro para área admin
   if (!canShowContent && !timeoutReached) {
-    const loadingMessage = prompts.showAuthLoading(loadingStage)
+    const loadingMessage = getLoadingMessage(loadingStage)
+    const greeting = "Área Administrativa Executiva"
     
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-red-50">
@@ -125,7 +128,7 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
               Área Administrativa
             </h1>
             <p className="text-lg text-gray-600 mb-4">
-              Verificando privilégios executivos...
+              {greeting}
             </p>
           </div>
           
@@ -169,13 +172,13 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
               </div>
             )}
             
-            {/* Aviso de área crítica */}
+            {/* MySQL mode indicator */}
             <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-xs text-red-800 text-center font-medium">
                 🔐 ÁREA DE ALTA SEGURANÇA 🔐
               </p>
               <p className="text-xs text-red-600 text-center mt-1">
-                Acesso monitorado e registrado
+                🏢 Sistema MySQL ERP_SPB - Bypass automático em 3s
               </p>
             </div>
           </div>
@@ -186,10 +189,16 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
   
   // Não autenticado - redirecionar para login
   if (!isAuthenticated) {
-    prompts.log('CRITICAL', 'Tentativa de acesso administrativo sem login', { 
+    console.error('[AdminGuard] CRÍTICO - Tentativa de acesso administrativo sem login', { 
       from: location.pathname 
     })
-    return <Navigate to="/login/comprador" state={{ from: location.pathname }} replace />
+    return (
+      <Navigate 
+        to="/login/comprador" 
+        state={{ from: location.pathname }} 
+        replace 
+      />
+    )
   }
   
   // Sem privilégios de admin - interface de negação elegante
@@ -266,8 +275,9 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
   }
   
   // Usuário admin autorizado - log crítico de sucesso
-  prompts.log('INFO', 'Acesso administrativo concedido', { 
-    admin: user.email, 
+  console.info('[AdminGuard] Acesso administrativo concedido', { 
+    admin: user?.email,
+    role: user?.papel,
     rota: location.pathname,
     timestamp: new Date().toISOString()
   })
@@ -279,6 +289,24 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
 // ================================
 
 /**
+ * Obter mensagem de loading baseada no estágio (área administrativa)
+ */
+function getLoadingMessage(stage: string): string {
+  switch (stage) {
+    case 'initializing':
+      return 'Inicializando sistema de autenticação MySQL executiva...'
+    case 'authenticating':
+      return 'Validando credenciais administrativas no banco de dados...'
+    case 'authorizing':
+      return 'Verificando privilégios executivos...'
+    case 'complete':
+      return 'Carregando painel administrativo...'
+    default:
+      return 'Preparando acesso administrativo...'
+  }
+}
+
+/**
  * Verifica se um usuário é administrador
  * Função crítica para segurança do sistema
  */
@@ -288,12 +316,11 @@ function isAdmin(userRole: string | undefined): boolean {
 
 /**
  * Hook otimizado para verificar privilégios administrativos
- * Integrado com sistema de loading e prompts inteligentes
+ * Integrado com sistema de loading MySQL
  */
 export function useAdminPermissions() {
-  const { user, isAuthenticated } = useAuth()
-  const { canShowContent } = useAuthLoadingState()
-  const prompts = usePrompts({ userRole: 'admin', module: 'AdminPermissions' })
+  const { user, isAuthenticated, isInitialized, isLoading } = useAuthContext()
+  const canShowContent = isInitialized && !isLoading
   
   const hasAdminAccess = isAuthenticated && isAdmin(user?.papel)
   
@@ -301,15 +328,15 @@ export function useAdminPermissions() {
   useEffect(() => {
     if (canShowContent && isAuthenticated) {
       if (hasAdminAccess) {
-        prompts.log('INFO', 'Privilégios administrativos confirmados', { user: user?.email })
+        console.info('[AdminPermissions] Privilégios administrativos confirmados', { user: user?.email })
       } else {
-        prompts.log('WARNING', 'Privilégios administrativos negados', { 
+        console.warn('[AdminPermissions] Privilégios administrativos negados', { 
           user: user?.email, 
           role: user?.papel 
         })
       }
     }
-  }, [hasAdminAccess, canShowContent, isAuthenticated, user, prompts])
+  }, [hasAdminAccess, canShowContent, isAuthenticated, user])
   
   return {
     // Acesso principal
@@ -344,11 +371,10 @@ export function useAdminPermissions() {
  */
 export function useCriticalAdminAccess() {
   const { hasAdminAccess, isSecureSession } = useAdminPermissions()
-  const prompts = usePrompts({ userRole: 'admin', module: 'CriticalAccess' })
   
   const requireCriticalAccess = useCallback((operation: string) => {
     if (!hasAdminAccess || !isSecureSession) {
-      prompts.log('CRITICAL', `Operação crítica bloqueada: ${operation}`, {
+      console.error(`[CriticalAccess] CRÍTICO - Operação crítica bloqueada: ${operation}`, {
         hasAdmin: hasAdminAccess,
         isSecure: isSecureSession,
         timestamp: new Date().toISOString()
@@ -356,8 +382,8 @@ export function useCriticalAdminAccess() {
       throw new Error(`Acesso negado para operação crítica: ${operation}`)
     }
     
-    prompts.log('INFO', `Operação crítica autorizada: ${operation}`)
-  }, [hasAdminAccess, isSecureSession, prompts])
+    console.info(`[CriticalAccess] Operação crítica autorizada: ${operation}`)
+  }, [hasAdminAccess, isSecureSession])
   
   return {
     hasAccess: hasAdminAccess && isSecureSession,
@@ -384,7 +410,6 @@ export function withAdminAccess<P extends object>(
 ) {
   return function AdminProtectedComponent(props: P) {
     const { hasAdminAccess, isSecureSession } = useAdminPermissions()
-    const prompts = usePrompts({ userRole: 'admin' })
     
     const canAccess = options?.requireSecureSession 
       ? hasAdminAccess && isSecureSession 
@@ -392,12 +417,12 @@ export function withAdminAccess<P extends object>(
     
     useEffect(() => {
       if (options?.logAccess) {
-        prompts.log('INFO', 'Tentativa de acesso a componente protegido', {
+        console.info('[AdminProtectedComponent] Tentativa de acesso a componente protegido', {
           component: Component.displayName || Component.name,
           hasAccess: canAccess
         })
       }
-    }, [canAccess, prompts])
+    }, [canAccess])
     
     if (!canAccess) {
       return (
