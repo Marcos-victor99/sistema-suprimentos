@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useEffect, useReducer, useCallback } from 'react'
-import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
-import { supabase } from '@/shared/lib/supabase'
-import { AuthService } from '@/shared/lib/authService'
+import { UnifiedAuthService } from '@/lib/auth/UnifiedAuthService'
 import type { 
   AuthContextValue, 
   AuthState, 
@@ -18,10 +16,18 @@ import type {
 } from '../types'
 import type { Usuario, Role, Permission } from '@/shared/types'
 
+// Interface para Session (MySQL JWT-based)
+interface MySQLSession {
+  access_token: string
+  refresh_token: string
+  expires_at: number
+  token_type: 'Bearer'
+}
+
 // Actions para o reducer
 type AuthAction =
   | { type: 'SET_LOADING'; payload: boolean }
-  | { type: 'SET_SESSION'; payload: Session | null }
+  | { type: 'SET_SESSION'; payload: MySQLSession | null }
   | { type: 'SET_USER'; payload: Usuario | null }
   | { type: 'SET_ERROR'; payload: AuthError | null }
   | { type: 'SET_INITIALIZED'; payload: boolean }
@@ -87,52 +93,39 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 // Context
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+// Instância do UnifiedAuthService (singleton)
+const authService = UnifiedAuthService.getInstance()
+
 // Função para buscar dados completos do usuário
 async function fetchUserData(userId: string): Promise<Usuario | null> {
   try {
-    const { data, error } = await supabase
-      .from('usuarios')
-      .select('*')
-      .eq('id', userId)
-      .eq('ativo', true)
-      .single()
-
-    if (error) {
-      console.error('Erro ao buscar dados do usuário:', error)
-      throw new DatabaseError('Não foi possível carregar os dados do usuário', error.code)
-    }
-
-    return data
+    const user = await authService.getUserById(userId)
+    return user
   } catch (error) {
     console.error('Erro inesperado ao buscar usuário:', error)
     return null
   }
 }
 
-// Função para criar usuário na tabela usuarios
-async function createUserProfile(userId: string, userData: CreateUserData): Promise<Usuario> {
+// Função para criar usuário na tabela usuarios (MySQL)
+async function createUserProfile(email: string, userData: CreateUserData): Promise<Usuario> {
   try {
-    const { data, error } = await supabase
-      .from('usuarios')
-      .insert({
-        id: userId,
-        email: '', // Será preenchido via trigger ou atualização posterior
-        nome_completo: userData.nome_completo,
-        telefone: userData.telefone,
-        departamento: userData.departamento,
-        centro_custo_id: userData.centro_custo_id,
-        papel: userData.papel || 'solicitante',
-        ativo: true,
-      })
-      .select()
-      .single()
+    // Note: MySQLAuthService.createUser já cria o perfil completo
+    const result = await authService.createUser({
+      email,
+      password: 'temporaria123', // Será alterada no primeiro login
+      nome_completo: userData.nome_completo,
+      telefone: userData.telefone,
+      departamento: userData.departamento,
+      centro_custo_id: userData.centro_custo_id,
+      papel: userData.papel || 'solicitante'
+    })
 
-    if (error) {
-      console.error('Erro ao criar perfil do usuário:', error)
-      throw new DatabaseError('Não foi possível criar o perfil do usuário', error.code)
+    if (!result.success || !result.user) {
+      throw new DatabaseError('Não foi possível criar o perfil do usuário')
     }
 
-    return data
+    return result.user
   } catch (error) {
     console.error('Erro inesperado ao criar perfil:', error)
     throw error
@@ -170,10 +163,10 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
   const [state, dispatch] = useReducer(authReducer, initialState)
 
   // Função para emitir eventos de auth
-  const emitAuthEvent = useCallback((type: AuthEventType, session: Session | null, user: Usuario | null) => {
+  const emitAuthEvent = useCallback((type: AuthEventType, session: MySQLSession | null, user: Usuario | null) => {
     const event: AuthEvent = {
       type,
-      session,
+      session: session as any, // Compatibilidade com interface AuthEvent
       user,
       timestamp: new Date(),
     }
@@ -185,17 +178,28 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     window.dispatchEvent(new CustomEvent('auth:change', { detail: event }))
   }, [])
 
-  // Função para tratar mudanças na sessão do Supabase
-  const handleSessionChange = useCallback(async (session: Session | null) => {
+  // Função para tratar mudanças na sessão MySQL
+  const handleSessionChange = useCallback(async (session: MySQLSession | null) => {
     dispatch({ type: 'SET_LOADING', payload: true })
     dispatch({ type: 'SET_SESSION', payload: session })
 
-    if (session?.user) {
-      // Buscar dados completos do usuário
-      const userData = await fetchUserData(session.user.id)
-      dispatch({ type: 'SET_USER', payload: userData })
-      
-      emitAuthEvent('SIGNED_IN', session, userData)
+    if (session?.access_token) {
+      // Verificar token e buscar dados do usuário
+      try {
+        const tokenData = await authService.verifyToken(session.access_token)
+        if (tokenData.success && tokenData.userId) {
+          const userData = await fetchUserData(tokenData.userId)
+          dispatch({ type: 'SET_USER', payload: userData })
+          emitAuthEvent('SIGNED_IN', session, userData)
+        } else {
+          dispatch({ type: 'SET_USER', payload: null })
+          emitAuthEvent('SIGNED_OUT', null, null)
+        }
+      } catch (error) {
+        console.error('Erro ao verificar token:', error)
+        dispatch({ type: 'SET_USER', payload: null })
+        emitAuthEvent('SIGNED_OUT', null, null)
+      }
     } else {
       dispatch({ type: 'SET_USER', payload: null })
       emitAuthEvent('SIGNED_OUT', null, null)
@@ -204,50 +208,54 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     dispatch({ type: 'SET_LOADING', payload: false })
   }, [emitAuthEvent])
 
-  // Inicializar auth provider
+  // Inicializar auth provider - MySQL Only
   useEffect(() => {
     let isMounted = true
-    let authListener: (() => void) | undefined
+    let isInitialized = false
 
     const initializeAuth = async () => {
+      // Prevenir múltiplas inicializações
+      if (isInitialized) return
+      isInitialized = true
+      
       try {
-        console.log('🔄 Inicializando AuthProvider...', { isDemo: AuthService.isDemoMode() })
+        console.log('🔄 Inicializando AuthProvider MySQL...')
 
-        if (AuthService.isDemoMode()) {
-          // Modo demo - usar AuthService
-          const demoUser = await AuthService.initialize()
-          
-          if (isMounted) {
-            if (demoUser) {
-              dispatch({ type: 'SET_SESSION', payload: AuthService.getCurrentSession() })
-              dispatch({ type: 'SET_USER', payload: demoUser })
-              emitAuthEvent('SIGNED_IN', AuthService.getCurrentSession(), demoUser)
-            }
-          }
-
-          // Listener para mudanças do AuthService
-          authListener = AuthService.addListener((user) => {
-            if (!isMounted) return
+        // Verificar se existe token salvo no localStorage
+        const savedToken = localStorage.getItem('auth_token')
+        const savedRefreshToken = localStorage.getItem('refresh_token')
+        
+        if (savedToken && isMounted) {
+          // Verificar se o token ainda é válido
+          try {
+            const tokenData = await authService.verifyToken(savedToken)
             
-            if (user) {
-              dispatch({ type: 'SET_SESSION', payload: AuthService.getCurrentSession() })
-              dispatch({ type: 'SET_USER', payload: user })
-              emitAuthEvent('SIGNED_IN', AuthService.getCurrentSession(), user)
+            if (tokenData.success && tokenData.userId) {
+              const userData = await fetchUserData(tokenData.userId)
+              
+              if (userData) {
+                const session: MySQLSession = {
+                  access_token: savedToken,
+                  refresh_token: savedRefreshToken || '',
+                  expires_at: tokenData.expiresAt || Date.now() + 86400000, // 24h padrão
+                  token_type: 'Bearer'
+                }
+                
+                dispatch({ type: 'SET_SESSION', payload: session })
+                dispatch({ type: 'SET_USER', payload: userData })
+                emitAuthEvent('SIGNED_IN', session, userData)
+                
+                console.log('✅ Sessão restaurada automaticamente')
+              }
             } else {
-              dispatch({ type: 'RESET_AUTH' })
-              emitAuthEvent('SIGNED_OUT', null, null)
+              // Token inválido - limpar localStorage
+              localStorage.removeItem('auth_token')
+              localStorage.removeItem('refresh_token')
             }
-          })
-
-        } else {
-          // Modo Supabase normal
-          const { data: { session }, error } = await supabase.auth.getSession()
-          
-          if (error) {
-            console.error('Erro ao obter sessão inicial:', error)
-            dispatch({ type: 'SET_ERROR', payload: new SessionError('Falha ao obter sessão') })
-          } else if (isMounted) {
-            await handleSessionChange(session)
+          } catch (error) {
+            console.warn('Token salvo inválido, limpando:', error)
+            localStorage.removeItem('auth_token')
+            localStorage.removeItem('refresh_token')
           }
         }
 
@@ -265,48 +273,18 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
 
     initializeAuth()
 
-    // Listener para mudanças de auth (apenas para modo Supabase)
-    let subscription: any = null
-    
-    if (!AuthService.isDemoMode()) {
-      const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (!isMounted) return
-
-        console.debug('Auth state change:', event, session)
-
-        switch (event) {
-          case 'SIGNED_IN':
-          case 'TOKEN_REFRESHED':
-            await handleSessionChange(session)
-            break
-          
-          case 'SIGNED_OUT':
-            dispatch({ type: 'RESET_AUTH' })
-            emitAuthEvent('SIGNED_OUT', null, null)
-            break
-          
-          case 'PASSWORD_RECOVERY':
-            emitAuthEvent('PASSWORD_RECOVERY', session, null)
-            break
-        }
-      })
-      subscription = data.subscription
-    }
-
     return () => {
       isMounted = false
-      subscription?.unsubscribe()
-      authListener?.()
     }
-  }, [handleSessionChange, emitAuthEvent])
+  }, [])
 
-  // Métodos de autenticação
+  // Métodos de autenticação - MySQL
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true })
       dispatch({ type: 'SET_ERROR', payload: null })
 
-      console.log('🔐 AuthProvider.signIn:', { email, isDemo: AuthService.isDemoMode() })
+      console.log('🔐 AuthProvider MySQL SignIn:', { email })
 
       // Middleware antes do login
       if (middleware?.beforeSignIn) {
@@ -316,29 +294,50 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
         }
       }
 
-      // Usar AuthService para login (com fallback automático)
-      const result = await AuthService.signIn(email, password)
+      // Fazer login usando MySQLAuthService
+      const result = await authService.signIn(email, password)
 
       if (!result.success || !result.user) {
-        const authError = result.error || new AuthError('Erro desconhecido no login')
+        const authError = result.error || new AuthError('Email ou senha incorretos')
         dispatch({ type: 'SET_ERROR', payload: authError })
         middleware?.onError?.(authError)
-        return result
+        return { success: false, error: authError }
+      }
+
+      // Salvar tokens no localStorage
+      if (result.tokens?.access_token) {
+        localStorage.setItem('auth_token', result.tokens.access_token)
+      }
+      if (result.tokens?.refresh_token) {
+        localStorage.setItem('refresh_token', result.tokens.refresh_token)
+      }
+
+      // Criar sessão MySQL
+      const session: MySQLSession = {
+        access_token: result.tokens?.access_token || '',
+        refresh_token: result.tokens?.refresh_token || '',
+        expires_at: result.tokens?.expires_at || Date.now() + 86400000,
+        token_type: 'Bearer'
       }
 
       // Atualizar estado local
-      dispatch({ type: 'SET_SESSION', payload: result.session })
+      dispatch({ type: 'SET_SESSION', payload: session })
       dispatch({ type: 'SET_USER', payload: result.user })
       
       // Emit auth event
-      emitAuthEvent('SIGNED_IN', result.session, result.user)
+      emitAuthEvent('SIGNED_IN', session, result.user)
 
       // Middleware após o login
       if (middleware?.afterSignIn) {
-        await middleware.afterSignIn(result.user, result.session)
+        await middleware.afterSignIn(result.user, session as any)
       }
 
-      return result
+      return {
+        success: true,
+        user: result.user,
+        session: session as any,
+        message: 'Login realizado com sucesso'
+      }
 
     } catch (error) {
       const authError = error instanceof AuthError ? error : new AuthError(
@@ -357,7 +356,7 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
     try {
       dispatch({ type: 'SET_LOADING', payload: true })
 
-      console.log('🚪 AuthProvider.signOut:', { isDemo: AuthService.isDemoMode() })
+      console.log('🚪 AuthProvider MySQL SignOut')
 
       // Middleware antes do logout
       if (middleware?.beforeSignOut && state.user) {
@@ -365,10 +364,11 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
         if (!canProceed) return
       }
 
-      // Usar AuthService para logout (compatível com demo mode)
-      await AuthService.signOut()
+      // Limpar tokens do localStorage
+      localStorage.removeItem('auth_token')
+      localStorage.removeItem('refresh_token')
 
-      // Estado será atualizado pelos listeners ou pela resposta do Supabase
+      // Reset do estado
       dispatch({ type: 'RESET_AUTH' })
       emitAuthEvent('SIGNED_OUT', null, null)
 
@@ -376,6 +376,8 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
       if (middleware?.afterSignOut) {
         await middleware.afterSignOut()
       }
+
+      console.log('✅ Logout realizado com sucesso')
 
     } catch (error) {
       console.error('❌ Erro no logout:', error)
@@ -393,39 +395,30 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
       dispatch({ type: 'SET_LOADING', payload: true })
       dispatch({ type: 'SET_ERROR', payload: null })
 
-      // Criar conta no Supabase Auth
-      const { data, error } = await supabase.auth.signUp({
+      console.log('📝 AuthProvider MySQL SignUp:', { email })
+
+      // Criar conta usando MySQLAuthService
+      const result = await authService.createUser({
         email,
         password,
-        options: {
-          data: {
-            nome_completo: userData.nome_completo,
-            telefone: userData.telefone,
-            departamento: userData.departamento,
-          }
-        }
+        nome_completo: userData.nome_completo,
+        telefone: userData.telefone,
+        departamento: userData.departamento,
+        centro_custo_id: userData.centro_custo_id,
+        papel: userData.papel || 'solicitante'
       })
 
-      if (error) {
-        const authError = new AuthError('Erro ao criar conta', error.message)
+      if (!result.success || !result.user) {
+        const authError = result.error || new AuthError('Erro ao criar usuário')
         dispatch({ type: 'SET_ERROR', payload: authError })
         return { success: false, error: authError }
       }
-
-      if (!data.user) {
-        const authError = new AuthError('Usuário não criado')
-        dispatch({ type: 'SET_ERROR', payload: authError })
-        return { success: false, error: authError }
-      }
-
-      // Criar perfil na tabela usuarios
-      const userProfile = await createUserProfile(data.user.id, userData)
 
       return {
         success: true,
-        user: userProfile,
-        session: data.session,
-        message: data.session ? 'Conta criada com sucesso' : 'Conta criada. Verifique seu email para confirmar'
+        user: result.user,
+        session: null, // Usuário precisa fazer login após criação
+        message: 'Conta criada com sucesso. Faça login para continuar.'
       }
 
     } catch (error) {
@@ -439,40 +432,74 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
 
   const resetPassword = useCallback(async (email: string): Promise<void> => {
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: config?.redirectUrl || window.location.origin + '/reset-password',
-      })
-
-      if (error) {
-        throw new AuthError('Erro ao enviar email de recuperação', error.message)
-      }
+      console.log('🔑 Reset Password MySQL:', { email })
+      
+      // TODO: Implementar reset de senha via email 
+      // Por enquanto, apenas log da ação
+      console.warn('Reset de senha não implementado ainda para MySQL')
+      
+      throw new AuthError('Funcionalidade de recuperação de senha ainda não implementada')
     } catch (error) {
       const authError = error instanceof AuthError ? error : new AuthError('Erro inesperado na recuperação')
       dispatch({ type: 'SET_ERROR', payload: authError })
       throw authError
     }
-  }, [config?.redirectUrl])
+  }, [])
 
   const updatePassword = useCallback(async (newPassword: string): Promise<void> => {
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword })
-
-      if (error) {
-        throw new AuthError('Erro ao atualizar senha', error.message)
+      if (!state.user) {
+        throw new SessionError('Usuário não autenticado')
       }
+
+      console.log('🔑 Update Password MySQL:', { userId: state.user.id })
+      
+      const result = await authService.updatePassword(state.user.id, newPassword)
+      
+      if (!result.success) {
+        throw new AuthError('Erro ao atualizar senha')
+      }
+
+      console.log('✅ Senha atualizada com sucesso')
     } catch (error) {
       const authError = error instanceof AuthError ? error : new AuthError('Erro inesperado na atualização de senha')
       dispatch({ type: 'SET_ERROR', payload: authError })
       throw authError
     }
-  }, [])
+  }, [state.user])
 
   const refreshSession = useCallback(async (): Promise<void> => {
     try {
-      const { error } = await supabase.auth.refreshSession()
-      if (error) {
+      const refreshToken = localStorage.getItem('refresh_token')
+      if (!refreshToken) {
+        throw new SessionError('Refresh token não encontrado')
+      }
+
+      console.log('🔄 Refresh Session MySQL')
+      
+      const result = await authService.refreshToken(refreshToken)
+      
+      if (!result.success || !result.tokens) {
         throw new SessionError('Erro ao renovar sessão')
       }
+
+      // Atualizar tokens no localStorage
+      localStorage.setItem('auth_token', result.tokens.access_token)
+      if (result.tokens.refresh_token) {
+        localStorage.setItem('refresh_token', result.tokens.refresh_token)
+      }
+
+      // Atualizar sessão no estado
+      const session: MySQLSession = {
+        access_token: result.tokens.access_token,
+        refresh_token: result.tokens.refresh_token || refreshToken,
+        expires_at: result.tokens.expires_at || Date.now() + 86400000,
+        token_type: 'Bearer'
+      }
+      
+      dispatch({ type: 'SET_SESSION', payload: session })
+      console.log('✅ Sessão renovada com sucesso')
+      
     } catch (error) {
       const authError = error instanceof AuthError ? error : new SessionError('Erro inesperado na renovação de sessão')
       dispatch({ type: 'SET_ERROR', payload: authError })
@@ -486,21 +513,24 @@ export function AuthProvider({ children, config, middleware, fallback }: AuthPro
         throw new SessionError('Usuário não autenticado')
       }
 
-      const { data: updatedUser, error } = await supabase
-        .from('usuarios')
-        .update(data)
-        .eq('id', state.user.id)
-        .select()
-        .single()
+      console.log('👤 Update Profile MySQL:', { userId: state.user.id })
 
-      if (error) {
-        throw new DatabaseError('Erro ao atualizar perfil', error.code)
+      const result = await authService.updateUser(state.user.id, {
+        nome_completo: data.nome_completo,
+        telefone: data.telefone,
+        departamento: data.departamento
+      })
+
+      if (!result.success || !result.user) {
+        throw new DatabaseError('Erro ao atualizar perfil')
       }
 
-      dispatch({ type: 'SET_USER', payload: updatedUser })
-      emitAuthEvent('USER_UPDATED', state.session, updatedUser)
+      dispatch({ type: 'SET_USER', payload: result.user })
+      emitAuthEvent('USER_UPDATED', state.session, result.user)
 
-      return updatedUser
+      console.log('✅ Perfil atualizado com sucesso')
+      return result.user
+      
     } catch (error) {
       const authError = error instanceof AuthError ? error : new AuthError('Erro inesperado na atualização do perfil')
       dispatch({ type: 'SET_ERROR', payload: authError })

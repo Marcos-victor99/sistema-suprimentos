@@ -1,10 +1,18 @@
-import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
 import type { Usuario, Role, Permission } from '@/shared/types'
+
+// Sessão MySQL personalizada (substitui Supabase Session)
+export interface MySQLSession {
+  access_token: string
+  refresh_token?: string
+  expires_at: number
+  user_id: string
+  created_at: number
+}
 
 // Estado da autenticação
 export interface AuthState {
-  /** Sessão do Supabase */
-  session: Session | null
+  /** Sessão MySQL */
+  session: MySQLSession | null
   /** Dados completos do usuário da tabela usuarios */
   user: Usuario | null
   /** Indica se está carregando dados de auth */
@@ -66,7 +74,7 @@ export interface UpdateProfileData {
 export interface AuthResult {
   success: boolean
   user?: Usuario
-  session?: Session
+  session?: MySQLSession
   error?: AuthError
   message?: string
 }
@@ -146,7 +154,7 @@ export type AuthEventType =
 
 export interface AuthEvent {
   type: AuthEventType
-  session: Session | null
+  session: MySQLSession | null
   user: Usuario | null
   timestamp: Date
 }
@@ -170,7 +178,7 @@ export interface AuthConfig {
 // Tipos para middleware de auth
 export interface AuthMiddleware {
   beforeSignIn?: (credentials: LoginCredentials) => Promise<boolean>
-  afterSignIn?: (user: Usuario, session: Session) => Promise<void>
+  afterSignIn?: (user: Usuario, session: MySQLSession) => Promise<void>
   beforeSignOut?: (user: Usuario) => Promise<boolean>
   afterSignOut?: () => Promise<void>
   onError?: (error: AuthError) => void
@@ -216,7 +224,7 @@ export interface AuthCache {
 
 // Storage keys para persistência
 export const AUTH_STORAGE_KEYS = {
-  SESSION: 'supabase.auth.session',
+  SESSION: 'mysql.auth.session',
   USER: 'suprimentos.auth.user',
   PERMISSIONS: 'suprimentos.auth.permissions',
   LAST_REFRESH: 'suprimentos.auth.last_refresh',
@@ -248,5 +256,5 @@ export type RequiredAuthState = Required<AuthState>
 export type AuthUserData = Omit<Usuario, 'id' | 'data_criacao' | 'data_atualizacao' | 'ativo'>
 
 // Re-exports úteis
-export type { Session, SupabaseUser }
+export type { MySQLSession as Session }
 export type { Usuario, Role, Permission } from '@/shared/types'

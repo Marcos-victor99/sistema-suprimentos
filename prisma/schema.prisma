@@ -1,0 +1,273 @@
+// Schema Prisma para Sistema de Suprimentos
+// Migração do Supabase PostgreSQL para MySQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Enum para roles de usuário
+enum Role {
+  admin
+  comprador
+  aprovador
+  solicitante
+}
+
+// Enum para status de solicitação
+enum StatusSolicitacao {
+  fila_solicitacao
+  validacao
+  cotacao
+  cotacao_ganhadora
+  homologacao_tecnica
+  homologacao_reprovada
+  aprovacao_solicitante
+  aprovacao_diretoria
+  pedido_aprovado
+  pedido_reprovado
+  segunda_aprovacao
+  contrato_oc
+  pagamento
+  recebimento
+  concluido
+  arquivado_concluido
+  arquivado_reprovado
+}
+
+// Tabela de centros de custo
+model CentrosCusto {
+  id              String    @id @default(cuid())
+  codigo          String    @unique
+  nome            String
+  descricao       String?
+  ativo           Boolean   @default(true)
+  data_criacao    DateTime  @default(now())
+  data_atualizacao DateTime @updatedAt
+  
+  // Relacionamentos
+  usuarios        Usuario[]
+  solicitacoes    Solicitacao[]
+  
+  @@map("centros_custo")
+}
+
+// Tabela principal de usuários
+model Usuario {
+  id                String    @id @default(cuid())
+  email            String    @unique
+  nome_completo    String
+  password_hash    String?   // Hash da senha para autenticação MySQL
+  telefone         String?
+  departamento     String?
+  papel            Role      @default(solicitante)
+  centro_custo_id  String
+  ativo            Boolean   @default(true)
+  data_criacao     DateTime  @default(now())
+  data_atualizacao DateTime  @updatedAt
+  
+  // Relacionamentos
+  centro_custo     CentrosCusto @relation(fields: [centro_custo_id], references: [id])
+  solicitacoes_criadas Solicitacao[] @relation("SolicitanteCriador")
+  aprovacoes       Aprovacao[]
+  pedidos_criados  PedidoCompra[] @relation("CompradorCriador")
+  auth_logs        AuthLog[]
+  arquivos         Arquivo[] @relation("UsuarioArquivos")
+  
+  @@map("usuarios")
+}
+
+// Tabela de fornecedores
+model Fornecedor {
+  id               String    @id @default(cuid())
+  nome_empresa     String
+  cnpj             String    @unique
+  email            String?
+  telefone         String?
+  endereco         String?
+  cidade           String?
+  estado           String?
+  cep              String?
+  contato_nome     String?
+  contato_cargo    String?
+  ativo            Boolean   @default(true)
+  data_criacao     DateTime  @default(now())
+  data_atualizacao DateTime  @updatedAt
+  
+  // Relacionamentos
+  cotacoes         Cotacao[]
+  pedidos          PedidoCompra[]
+  
+  @@map("fornecedores")
+}
+
+// Tabela de solicitações de compra
+model Solicitacao {
+  id               String           @id @default(cuid())
+  titulo           String
+  descricao        String           @db.Text
+  valor_estimado   Decimal?         @db.Decimal(15, 2)
+  prioridade       String           @default("media")
+  status           StatusSolicitacao @default(fila_solicitacao)
+  justificativa    String?          @db.Text
+  observacoes      String?          @db.Text
+  data_necessidade DateTime?
+  solicitante_id   String
+  centro_custo_id  String
+  data_criacao     DateTime         @default(now())
+  data_atualizacao DateTime         @updatedAt
+  
+  // Relacionamentos
+  solicitante      Usuario          @relation("SolicitanteCriador", fields: [solicitante_id], references: [id])
+  centro_custo     CentrosCusto     @relation(fields: [centro_custo_id], references: [id])
+  itens            ItemSolicitacao[]
+  aprovacoes       Aprovacao[]
+  cotacoes         Cotacao[]
+  pedidos          PedidoCompra[]
+  anexos           AnexoSolicitacao[]
+  
+  @@map("solicitacoes")
+}
+
+// Tabela de itens da solicitação
+model ItemSolicitacao {
+  id                String      @id @default(cuid())
+  solicitacao_id    String
+  descricao_item    String
+  quantidade        Int
+  unidade_medida    String
+  valor_unitario    Decimal?    @db.Decimal(10, 2)
+  especificacoes    String?     @db.Text
+  marca_preferencial String?
+  data_criacao      DateTime    @default(now())
+  
+  // Relacionamentos
+  solicitacao       Solicitacao @relation(fields: [solicitacao_id], references: [id])
+  
+  @@map("itens_solicitacao")
+}
+
+// Tabela de anexos
+model AnexoSolicitacao {
+  id               String      @id @default(cuid())
+  solicitacao_id   String
+  nome_arquivo     String
+  nome_original    String
+  tipo_arquivo     String
+  tamanho_arquivo  Int
+  caminho_arquivo  String
+  data_upload      DateTime    @default(now())
+  
+  // Relacionamentos
+  solicitacao      Solicitacao @relation(fields: [solicitacao_id], references: [id])
+  
+  @@map("anexos_solicitacao")
+}
+
+// Tabela de aprovações
+model Aprovacao {
+  id               String      @id @default(cuid())
+  solicitacao_id   String
+  aprovador_id     String
+  status           String      // 'aprovado', 'rejeitado', 'pendente'
+  comentarios      String?     @db.Text
+  data_aprovacao   DateTime?
+  data_criacao     DateTime    @default(now())
+  
+  // Relacionamentos
+  solicitacao      Solicitacao @relation(fields: [solicitacao_id], references: [id])
+  aprovador        Usuario     @relation(fields: [aprovador_id], references: [id])
+  
+  @@map("aprovacoes")
+}
+
+// Tabela de cotações
+model Cotacao {
+  id               String      @id @default(cuid())
+  solicitacao_id   String
+  fornecedor_id    String
+  valor_total      Decimal     @db.Decimal(15, 2)
+  prazo_entrega    Int         // em dias
+  condicoes_pagamento String?
+  validade_proposta DateTime?
+  observacoes      String?     @db.Text
+  is_vencedora     Boolean     @default(false)
+  data_criacao     DateTime    @default(now())
+  
+  // Relacionamentos
+  solicitacao      Solicitacao @relation(fields: [solicitacao_id], references: [id])
+  fornecedor       Fornecedor  @relation(fields: [fornecedor_id], references: [id])
+  
+  @@map("cotacoes")
+}
+
+// Tabela de pedidos de compra
+model PedidoCompra {
+  id               String      @id @default(cuid())
+  numero_pedido    String      @unique
+  solicitacao_id   String
+  fornecedor_id    String
+  comprador_id     String
+  valor_total      Decimal     @db.Decimal(15, 2)
+  status           String      @default("emitido")
+  data_emissao     DateTime    @default(now())
+  data_entrega_prevista DateTime?
+  observacoes      String?     @db.Text
+  data_criacao     DateTime    @default(now())
+  data_atualizacao DateTime    @updatedAt
+  
+  // Relacionamentos
+  solicitacao      Solicitacao @relation(fields: [solicitacao_id], references: [id])
+  fornecedor       Fornecedor  @relation(fields: [fornecedor_id], references: [id])
+  comprador        Usuario     @relation("CompradorCriador", fields: [comprador_id], references: [id])
+  
+  @@map("pedidos_compra")
+}
+
+// Tabela de logs de autenticação
+model AuthLog {
+  id               String   @id @default(cuid())
+  usuario_id       String?
+  evento           String   // 'login', 'logout', 'login_failed'
+  ip_address       String?
+  user_agent       String?  @db.Text
+  detalhes         String?  @db.Text
+  data_evento      DateTime @default(now())
+  
+  // Relacionamentos
+  usuario          Usuario? @relation(fields: [usuario_id], references: [id])
+  
+  @@map("auth_logs")
+}
+
+// Tabela de arquivos (substitui Supabase Storage)
+model Arquivo {
+  id               String   @id @default(cuid())
+  nome_original    String   // Nome original do arquivo enviado
+  nome_arquivo     String   // Nome gerado no sistema de arquivos
+  tipo_mime        String   // MIME type do arquivo
+  tamanho          Int      // Tamanho em bytes
+  caminho_arquivo  String   // Caminho físico no servidor
+  url_acesso       String   // URL para acesso ao arquivo
+  data_upload      DateTime @default(now())
+  metadata         Json?    // Metadados adicionais (categoria, descrição, etc.)
+  
+  // Campos de controle de acesso
+  publico          Boolean  @default(false) // Se o arquivo é acessível publicamente
+  usuario_upload   String?  // ID do usuário que fez upload
+  
+  // Relacionamentos
+  usuario          Usuario? @relation("UsuarioArquivos", fields: [usuario_upload], references: [id])
+  
+  // Índices para performance
+  @@index([tipo_mime])
+  @@index([data_upload])
+  @@index([publico])
+  @@index([usuario_upload])
+  
+  @@map("arquivos")
+}

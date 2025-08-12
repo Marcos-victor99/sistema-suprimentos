@@ -121,34 +121,8 @@ export const publicPaths = {
   termos: '/termos'
 } as const
 
-// Helper para verificar se uma rota é pública
-export function isPublicRoute(pathname: string): boolean {
-  const publicRoutes = [
-    '/',
-    '/solicitar',
-    '/rastrear',
-    '/sobre',
-    '/contato',
-    '/ajuda',
-    '/faq',
-    '/privacidade',
-    '/termos',
-    '/home',
-    '/nova-solicitacao',
-    '/acompanhar'
-  ]
-  
-  // Verificar rotas exatas
-  if (publicRoutes.includes(pathname)) {
-    return true
-  }
-  
-  // Verificar rotas com parâmetros
-  if (pathname.startsWith('/solicitar/')) return true
-  if (pathname.startsWith('/rastrear/')) return true
-  
-  return false
-}
+// Helper para verificar se uma rota é pública - importado do utilitário
+export { isPublicRoute } from '@/shared/utils/route-utils'
 
 // Configurações de SEO para rotas públicas
 export const publicSEOConfig = {

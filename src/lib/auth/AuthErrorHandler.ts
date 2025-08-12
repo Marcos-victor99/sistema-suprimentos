@@ -3,7 +3,7 @@
  * Padroniza o handling, logging e recovery de erros
  */
 
-import { AuthConfigManager } from './AuthConfig'
+// AuthConfigManager removido - usando configuração direta
 import type { 
   AuthError, 
   DatabaseError, 
@@ -365,11 +365,12 @@ export class AuthErrorHandler {
    * Log do erro
    */
   private static logError(error: StandardAuthError, context: ErrorContext): void {
-    const config = AuthConfigManager.getConfig()
+    // Configuração simplificada para debug
+    const enableDebugLog = process.env.NODE_ENV === 'development'
     
-    if (!config.debug.enabled) return
+    if (!enableDebugLog) return
     
-    const logLevel = config.debug.logLevel
+    const logLevel = 'detailed'
     
     const logData = {
       type: error.type,
@@ -489,7 +490,7 @@ export class AuthErrorHandler {
       operation,
       timestamp: new Date(),
       userAgent: typeof window !== 'undefined' ? window.navigator.userAgent : 'Unknown',
-      environment: AuthConfigManager.getMode(),
+      environment: 'development',
       additionalData,
     }
   }

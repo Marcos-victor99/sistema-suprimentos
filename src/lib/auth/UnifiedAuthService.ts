@@ -1,5 +1,6 @@
-import { supabase } from '@/shared/lib/supabase'
-import AuthConfigManager from './AuthConfig'
+import { DemoAuthService } from '@/lib/auth/DemoAuthService'
+import { HttpAuthService } from '@/lib/auth/HttpAuthService'
+import { serviceManager, type ServiceStatus } from '@/lib/services/ServiceManager'
 import type { 
   Usuario, 
   Role, 
@@ -7,109 +8,37 @@ import type {
   CreateUserData,
   UpdateProfileData,
   AuthResult,
-  LoginCredentials,
-  SignupCredentials,
-  ResetPasswordData,
-  UpdatePasswordData,
   AuthError,
   DatabaseError,
-  SessionError
-} from '@/features/auth/types'
-import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
+  SessionError,
+  AuthSession,
+  AuthStateListener,
+  AuthServiceInterface
+} from '@/lib/auth/types'
 
 /**
- * UnifiedAuthService - Serviço unificado de autenticação
- * Consolida funcionalidades de ambos AuthServices anteriores
- * Elimina duplicações e inconsistências
+ * UnifiedAuthService - Serviço de Autenticação Unificado
+ * Detecta se API está disponível e usa HttpAuthService, senão fallback para DemoAuthService
  */
 
-// Dados de demonstração para modo demo
-const DEMO_USERS = [
-  {
-    id: 'demo-admin-123',
-    email: 'admin@empresa.com',
-    nome_completo: 'Administrador Sistema',
-    telefone: '(11) 99999-0000',
-    departamento: 'Administração',
-    centro_custo_id: 'centro-adm-123',
-    papel: 'admin' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'admin123'
-  },
-  {
-    id: 'demo-comprador-123',
-    email: 'comprador@empresa.com',
-    nome_completo: 'Carlos Comprador Silva',
-    telefone: '(11) 98765-4321',
-    departamento: 'Compras',
-    centro_custo_id: 'centro-compras-123',
-    papel: 'comprador' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'comprador123'
-  },
-  {
-    id: 'demo-aprovador-123',
-    email: 'aprovador@empresa.com',
-    nome_completo: 'Ana Aprovadora Santos',
-    telefone: '(11) 91234-5678',
-    departamento: 'Administração',
-    centro_custo_id: 'centro-adm-123',
-    papel: 'aprovador' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'aprovador123'
-  },
-  {
-    id: 'demo-solicitante-123',
-    email: 'solicitante@empresa.com',
-    nome_completo: 'João Solicitante Costa',
-    telefone: '(11) 95678-1234',
-    departamento: 'Tecnologia da Informação',
-    centro_custo_id: 'centro-ti-123',
-    papel: 'solicitante' as const,
-    ativo: true,
-    data_criacao: new Date().toISOString(),
-    data_atualizacao: new Date().toISOString(),
-    password: 'solicitante123'
-  }
-] as const
-
-// Interface para sessão demo
-interface DemoSession {
-  user: {
-    id: string
-    email: string
-  }
-  access_token: string
-  expires_at: number
+// Configurações do UnifiedAuthService
+const UNIFIED_AUTH_CONFIG = {
+  autoSwitchServices: true,
+  syncWithServiceManager: true,
+  debugMode: import.meta.env.DEV
 }
-
-// Interface para cache de autenticação
-interface AuthCache {
-  user: Usuario | null
-  session: Session | DemoSession | null
-  timestamp: number
-  expiresAt: number
-}
-
-// Tipo para listeners de mudança de estado
-type AuthStateListener = (user: Usuario | null, session: Session | DemoSession | null) => void
 
 export class UnifiedAuthService {
   private static instance: UnifiedAuthService | null = null
-  private readonly configManager = AuthConfigManager
+  private authService: DemoAuthService | typeof HttpAuthService
   
   // Estado interno
   private currentUser: Usuario | null = null
-  private currentSession: Session | DemoSession | null = null
+  private currentSession: AuthSession | null = null
   private listeners: AuthStateListener[] = []
-  private cache: Map<string, AuthCache> = new Map()
   private isInitialized: boolean = false
+  private isUsingHttpAuth: boolean = false
+  private serviceStatusUnsubscribe: (() => void) | null = null
   
   // Padrão Singleton para garantir instância única
   static getInstance(): UnifiedAuthService {
@@ -121,372 +50,446 @@ export class UnifiedAuthService {
   
   // Construtor privado para Singleton
   private constructor() {
+    this.authService = new DemoAuthService() // Inicialização padrão
     this.setupDebug()
+    this.setupServiceManagerIntegration()
   }
   
-  // Setup do sistema de debug
+  // Setup básico de debug
   private setupDebug(): void {
-    const config = this.configManager.getConfig()
-    
-    if (!config.debug.enabled) return
-    
-    // Tornar serviço acessível globalmente para debug se configurado
-    if (config.debug.exposeGlobally && typeof window !== 'undefined') {
+    if (import.meta.env.DEV) {
+      // Tornar serviço acessível globalmente para debug
       (window as any).UnifiedAuthService = this
-      (window as any).AuthConfig = this.configManager
     }
   }
   
-  // Verificar se está em modo demo
+  // Integração com ServiceManager
+  private setupServiceManagerIntegration(): void {
+    if (!UNIFIED_AUTH_CONFIG.syncWithServiceManager) return
+
+    // Escutar mudanças no status do serviço
+    this.serviceStatusUnsubscribe = serviceManager.addStatusListener((status: ServiceStatus) => {
+      this.handleServiceStatusChange(status)
+    })
+  }
+
+  // Reagir a mudanças no status do serviço
+  private handleServiceStatusChange(status: ServiceStatus): void {
+    if (!UNIFIED_AUTH_CONFIG.autoSwitchServices) return
+
+    const shouldUseApi = status.apiAvailable && status.features.auth
+    
+    if (shouldUseApi !== this.isUsingHttpAuth) {
+      console.log(`🔄 UnifiedAuth: Mudando serviço ${this.isUsingHttpAuth ? 'API' : 'Demo'} → ${shouldUseApi ? 'API' : 'Demo'}`)
+      
+      this.isUsingHttpAuth = shouldUseApi
+      this.authService = shouldUseApi ? HttpAuthService : new DemoAuthService()
+      
+      // Se perdeu API, pode precisar re-autenticar
+      if (!shouldUseApi && this.currentUser) {
+        console.warn('⚠️ UnifiedAuth: API perdida, usuário pode precisar re-autenticar')
+        // Manter usuário logado no modo demo, mas marcar para re-auth quando API voltar
+      }
+    }
+  }
+
+  // Detectar qual serviço usar baseado no ServiceManager
+  private async detectAuthService(): Promise<void> {
+    console.log('🔍 UnifiedAuth: Detectando serviço via ServiceManager...')
+    
+    const status = serviceManager.getStatus()
+    const shouldUseApi = status.apiAvailable && status.features.auth
+    
+    if (shouldUseApi) {
+      console.log('✅ UnifiedAuth: Usando HttpAuthService (API disponível)')
+      this.authService = HttpAuthService
+      this.isUsingHttpAuth = true
+    } else {
+      console.log('🎭 UnifiedAuth: Usando DemoAuthService (API indisponível)')
+      this.authService = new DemoAuthService()
+      this.isUsingHttpAuth = false
+    }
+  }
+
+  // Obter expiração do token
+  private getTokenExpiration(): number {
+    const expiresAt = localStorage.getItem('token_expires_at')
+    if (expiresAt) {
+      return new Date(expiresAt).getTime()
+    }
+    return Date.now() + 86400000 // 24 horas como fallback
+  }
+
+  // Método estático para verificar se está em modo demo
   static isDemoMode(): boolean {
-    return AuthConfigManager.isDemoEnabled()
+    const instance = UnifiedAuthService.getInstance()
+    return !instance.isUsingHttpAuth
+  }
+
+  // Método estático para obter status do serviço
+  static getServiceStatus() {
+    return serviceManager.getStatus()
+  }
+
+  // Método estático para forçar verificação da API
+  static async forceApiCheck(): Promise<boolean> {
+    return serviceManager.forceHealthCheck()
   }
   
-  // Obter configuração atual
-  static getConfig() {
-    return AuthConfigManager.getConfig()
-  }
-  
-  // Obter credenciais demo disponíveis
-  static getDemoCredentials() {
-    return DEMO_USERS.map(user => ({
-      email: user.email,
-      password: user.password,
-      papel: user.papel,
-      nome: user.nome_completo
-    }))
-  }
-  
-  // Inicializar serviço (verificar sessão existente)
+  // Inicializar serviço (verificar se existe token salvo)
   async initialize(): Promise<Usuario | null> {
     if (this.isInitialized) {
       return this.currentUser
     }
     
-    const mode = this.configManager.getMode()
-    this.log('🔄 Inicializando UnifiedAuthService...', { mode })
+    console.log('🔄 Inicializando UnifiedAuthService...')
     
     try {
-      let user: Usuario | null = null
+      // 1. Detectar qual serviço usar (API HTTP ou Demo)
+      await this.detectAuthService()
       
-      // Usar configuração controlada para determinar método de inicialização
-      const primaryMethod = this.configManager.getPrimaryLoginMethod()
+      // 2. Verificar se existe token salvo no localStorage
+      const savedToken = localStorage.getItem('access_token') || localStorage.getItem('auth_token')
+      const savedRefreshToken = localStorage.getItem('refresh_token')
       
-      if (primaryMethod === 'demo') {
-        user = await this.initializeDemo()
-      } else if (primaryMethod === 'supabase') {
-        user = await this.initializeSupabase()
-      } else {
-        this.log('⚠️ Nenhum método de inicialização disponível')
-      }
-      
-      this.isInitialized = true
-      return user
-      
-    } catch (error) {
-      this.logError('❌ Erro na inicialização:', error)
-      
-      // Tentar método secundário apenas se configurado para fallback
-      const secondaryMethod = this.configManager.getSecondaryLoginMethod()
-      
-      if (secondaryMethod && this.configManager.shouldAllowFallback()) {
-        this.log(`🔄 Tentando fallback para ${secondaryMethod}...`)
-        try {
-          let user: Usuario | null = null
+      if (savedToken) {
+        // Verificar usuário atual dependendo do serviço
+        if (this.isUsingHttpAuth) {
+          const userResult = await HttpAuthService.getCurrentUser()
           
-          if (secondaryMethod === 'demo') {
-            user = await this.initializeDemo()
-          } else if (secondaryMethod === 'supabase') {
-            user = await this.initializeSupabase()
+          if (userResult.user) {
+            this.currentUser = userResult.user
+            this.currentSession = {
+              access_token: savedToken,
+              refresh_token: savedRefreshToken || '',
+              expires_at: this.getTokenExpiration(),
+              token_type: 'Bearer'
+            }
+            
+            this.notifyListeners(this.currentUser)
+            console.log('✅ Sessão HTTP restaurada automaticamente')
+            
+            this.isInitialized = true
+            return this.currentUser
           }
+        } else {
+          // Usar DemoAuthService para verificar token
+          const tokenData = await (this.authService as DemoAuthService).verifyToken(savedToken)
           
-          this.isInitialized = true
-          return user
-        } catch (fallbackError) {
-          this.logError(`❌ Fallback ${secondaryMethod} também falhou:`, fallbackError)
+          if (tokenData.success && tokenData.userId) {
+            const userData = await (this.authService as DemoAuthService).getUserById(tokenData.userId)
+            
+            if (userData) {
+              this.currentUser = userData
+              this.currentSession = {
+                access_token: savedToken,
+                refresh_token: savedRefreshToken || '',
+                expires_at: tokenData.expiresAt || Date.now() + 86400000,
+                token_type: 'Bearer'
+              }
+              
+              this.notifyListeners(this.currentUser)
+              console.log('✅ Sessão demo restaurada automaticamente')
+              
+              this.isInitialized = true
+              return userData
+            }
+          }
         }
+        
+        // Token inválido - limpar localStorage
+        this.clearTokens()
       }
       
+      this.isInitialized = true
+      return null
+      
+    } catch (error) {
+      console.error('❌ Erro na inicialização do auth:', error)
+      this.clearTokens()
       this.isInitialized = true
       return null
     }
   }
   
-  // Inicializar modo demo
-  private async initializeDemo(): Promise<Usuario | null> {
-    try {
-      const savedSession = localStorage.getItem('unified_auth_demo_session')
-      const savedUser = localStorage.getItem('unified_auth_demo_user')
-
-      if (!savedSession || !savedUser) {
-        return null
-      }
-
-      const session: DemoSession = JSON.parse(savedSession)
-      const user: Usuario = JSON.parse(savedUser)
-
-      // Verificar se a sessão não expirou
-      if (Date.now() > session.expires_at) {
-        localStorage.removeItem('unified_auth_demo_session')
-        localStorage.removeItem('unified_auth_demo_user')
-        return null
-      }
-
-      this.setAuthState(user, session)
-      this.log('✅ Sessão demo restaurada', { userId: user.id })
-      
-      return user
-    } catch (error) {
-      this.logError('❌ Erro ao inicializar demo:', error)
-      return null
-    }
-  }
-  
-  // Inicializar modo Supabase
-  private async initializeSupabase(): Promise<Usuario | null> {
-    try {
-      const { data: { session }, error } = await supabase.auth.getSession()
-      
-      if (error) {
-        throw new SessionError('Erro ao obter sessão inicial')
-      }
-      
-      if (!session?.user) {
-        return null
-      }
-
-      const userData = await this.fetchUserData(session.user.id)
-      if (!userData) {
-        throw new DatabaseError('Dados do usuário não encontrados')
-      }
-
-      this.setAuthState(userData, session)
-      this.log('✅ Sessão Supabase restaurada', { userId: userData.id })
-      
-      return userData
-    } catch (error) {
-      this.logError('❌ Erro ao inicializar Supabase:', error)
-      throw error
-    }
-  }
-  
-  // Login principal (modo unificado)
+  // Login principal usando serviço detectado (HTTP ou Demo)
   async signIn(email: string, password: string): Promise<AuthResult> {
-    const mode = this.configManager.getMode()
-    this.log('🔐 Login iniciado', { email, mode })
-
-    // Verificar se pode tentar login
-    if (!this.configManager.canAttemptLogin()) {
-      return {
-        success: false,
-        error: new AuthError('Nenhum método de login disponível')
-      }
-    }
-
+    console.log(`🔐 UnifiedAuth SignIn (${this.isUsingHttpAuth ? 'HTTP' : 'Demo'}):`, { email })
+    
     try {
       let result: AuthResult
       
-      // Determinar método primário de login
-      const primaryMethod = this.configManager.getPrimaryLoginMethod()
-      
-      if (primaryMethod === 'demo') {
-        result = await this.demoSignIn(email, password)
-      } else if (primaryMethod === 'supabase') {
-        result = await this.supabaseSignIn(email, password)
+      if (this.isUsingHttpAuth) {
+        // Usar HttpAuthService
+        result = await HttpAuthService.signIn(email, password)
       } else {
-        throw new AuthError('Método de login não configurado')
+        // Usar DemoAuthService
+        result = await (this.authService as DemoAuthService).signIn(email, password)
       }
       
-      // Se falhar e tivermos fallback, tentar método secundário
-      if (!result.success) {
-        const secondaryMethod = this.configManager.getSecondaryLoginMethod()
-        
-        if (secondaryMethod && this.configManager.shouldAllowFallback()) {
-          this.log(`🔄 Tentando login via ${secondaryMethod} como fallback...`)
-          
-          if (secondaryMethod === 'demo') {
-            result = await this.demoSignIn(email, password)
-          } else if (secondaryMethod === 'supabase') {
-            result = await this.supabaseSignIn(email, password)
-          }
+      if (!result.success || !result.user) {
+        return {
+          success: false,
+          error: result.error || new AuthError('Email ou senha incorretos')
         }
       }
-      
-      if (result.success && result.user) {
-        this.setAuthState(result.user, result.session || null)
-        this.updateCache('current_user', result.user, result.session || null)
-      }
-      
-      return result
-      
-    } catch (error) {
-      const authError = error instanceof AuthError 
-        ? error 
-        : new AuthError('Erro inesperado no login')
-      
-      this.logError('❌ Erro no login:', error)
-      return { success: false, error: authError }
-    }
-  }
-  
-  // Login via Supabase
-  private async supabaseSignIn(email: string, password: string): Promise<AuthResult> {
-    try {
-      const credentials: LoginCredentials = { email, password }
-      
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: credentials.email,
-        password: credentials.password,
-      })
 
-      if (error) {
-        throw new AuthError(
-          error.message === 'Invalid login credentials' 
-            ? 'Email ou senha incorretos' 
-            : 'Erro ao fazer login',
-          error.message
-        )
+      // Salvar tokens no localStorage (diferentes keys para HTTP vs Demo)
+      if (this.isUsingHttpAuth) {
+        if (result.tokens?.access_token) {
+          localStorage.setItem('access_token', result.tokens.access_token)
+        }
+        if (result.tokens?.refresh_token) {
+          localStorage.setItem('refresh_token', result.tokens.refresh_token)
+        }
+        if (result.tokens?.expires_in) {
+          const expiresAt = new Date(Date.now() + result.tokens.expires_in * 1000)
+          localStorage.setItem('token_expires_at', expiresAt.toISOString())
+        }
+      } else {
+        if (result.tokens?.access_token) {
+          localStorage.setItem('auth_token', result.tokens.access_token)
+        }
+        if (result.tokens?.refresh_token) {
+          localStorage.setItem('refresh_token', result.tokens.refresh_token)
+        }
       }
 
-      if (!data.session || !data.user) {
-        throw new SessionError('Sessão inválida após login')
+      // Criar sessão
+      this.currentSession = {
+        access_token: result.tokens?.access_token || '',
+        refresh_token: result.tokens?.refresh_token || '',
+        expires_at: result.tokens?.expires_at || Date.now() + 86400000,
+        token_type: 'Bearer'
       }
 
-      // Buscar dados completos do usuário
-      const userData = await this.fetchUserData(data.user.id)
-      if (!userData) {
-        throw new DatabaseError('Usuário não encontrado na base de dados')
-      }
+      // Atualizar estado local
+      this.setAuthState(result.user)
 
+      console.log('✅ Login MySQL realizado com sucesso')
       return {
         success: true,
-        user: userData,
-        session: data.session,
+        user: result.user,
+        session: this.currentSession as any,
         message: 'Login realizado com sucesso'
       }
 
     } catch (error) {
-      const authError = error instanceof AuthError 
-        ? error 
-        : new AuthError('Erro inesperado no login Supabase')
-
+      const authError = error instanceof Error ? 
+        new AuthError(error.message) : 
+        new AuthError('Erro inesperado no login')
+      
+      console.error('❌ Erro no login MySQL:', error)
       return { success: false, error: authError }
     }
   }
   
-  // Login demo (simulado)
-  private async demoSignIn(email: string, password: string): Promise<AuthResult> {
-    // Simular delay de rede
-    await this.delay(300)
-
-    const demoUser = DEMO_USERS.find(user => 
-      user.email === email && user.password === password
-    )
-
-    if (!demoUser) {
-      throw new AuthError('Email ou senha incorretos (modo demo)')
-    }
-
-    // Criar sessão simulada
-    const demoSession: DemoSession = {
-      user: {
-        id: demoUser.id,
-        email: demoUser.email
-      },
-      access_token: `demo_token_${Date.now()}`,
-      expires_at: Date.now() + (3600 * 1000) // 1 hora
-    }
-
-    // Remover password do objeto usuário
-    const { password: _, ...userData } = demoUser
-
-    // Persistir sessão demo
-    localStorage.setItem('unified_auth_demo_session', JSON.stringify(demoSession))
-    localStorage.setItem('unified_auth_demo_user', JSON.stringify(userData))
-
-    return {
-      success: true,
-      user: userData as Usuario,
-      session: demoSession as any,
-      message: 'Login demo realizado com sucesso'
-    }
-  }
-  
-  // Logout unificado
+  // Logout usando serviço detectado
   async signOut(): Promise<void> {
-    const mode = this.configManager.getMode()
-    this.log('🚪 Logout iniciado', { mode })
+    console.log(`🚪 UnifiedAuth SignOut (${this.isUsingHttpAuth ? 'HTTP' : 'Demo'})`)
     
     try {
-      if (this.configManager.isDemoEnabled() && mode === 'demo') {
-        // Logout demo
-        localStorage.removeItem('unified_auth_demo_session')
-        localStorage.removeItem('unified_auth_demo_user')
-      } else if (this.configManager.isSupabaseEnabled()) {
-        // Logout Supabase
-        const { error } = await supabase.auth.signOut()
-        if (error) {
-          throw new AuthError('Erro ao fazer logout', error.message)
-        }
+      if (this.isUsingHttpAuth) {
+        // Usar HttpAuthService
+        await HttpAuthService.signOut()
+      } else {
+        // DemoAuthService não tem logout específico, só limpar local
+        console.log('🎭 DemoAuthService - logout local apenas')
       }
 
-      // Limpar estado e cache
+      // Limpar tokens do localStorage
+      this.clearTokens()
+
+      // Reset do estado
       this.clearAuthState()
-      this.clearCache()
-      
-      this.log('✅ Logout realizado com sucesso')
+
+      console.log('✅ Logout realizado com sucesso')
       
     } catch (error) {
-      this.logError('❌ Erro no logout:', error)
-      throw error
+      console.error('❌ Erro no logout:', error)
+      // Mesmo com erro, limpar dados locais
+      this.clearTokens()
+      this.clearAuthState()
     }
   }
   
-  // Buscar dados do usuário no Supabase
-  private async fetchUserData(userId: string): Promise<Usuario | null> {
+  // Criar novo usuário
+  async signUp(credentials: {
+    email: string
+    password: string
+    nome_completo: string
+    telefone?: string
+    departamento?: string
+    centro_custo_id: string
+    papel?: Role
+  }): Promise<AuthResult> {
+    console.log('📝 UnifiedAuth MySQL SignUp:', { email: credentials.email })
+    
     try {
-      const { data, error } = await supabase
-        .from('usuarios')
-        .select(`
-          *,
-          centro_custo:centros_custo(
-            id,
-            codigo,
-            nome,
-            descricao
-          )
-        `)
-        .eq('id', userId)
-        .eq('ativo', true)
-        .single()
+      let result: AuthResult
+    
+    if (this.isUsingHttpAuth) {
+      result = await HttpAuthService.createUser(credentials)
+    } else {
+      result = await (this.authService as DemoAuthService).createUser(credentials)
+    }
 
-      if (error) {
-        if (error.code === 'PGRST116') { // Não encontrado
-          return null
+      if (!result.success || !result.user) {
+        return {
+          success: false,
+          error: result.error || new AuthError('Erro ao criar usuário')
         }
-        throw new DatabaseError('Erro ao buscar dados do usuário', error.code)
       }
 
-      return data
+      return {
+        success: true,
+        user: result.user,
+        session: null, // Usuário precisa fazer login após criação
+        message: 'Conta criada com sucesso. Faça login para continuar.'
+      }
+
     } catch (error) {
-      if (error instanceof DatabaseError) throw error
+      const authError = error instanceof Error ? 
+        new AuthError(error.message) : 
+        new AuthError('Erro inesperado no cadastro')
       
-      this.logError('❌ Erro inesperado ao buscar usuário:', error)
-      return null
+      return { success: false, error: authError }
     }
+  }
+  
+  // Atualizar senha
+  async updatePassword(newPassword: string): Promise<void> {
+    if (!this.currentUser) {
+      throw new SessionError('Usuário não autenticado')
+    }
+
+    console.log('🔑 Update Password MySQL:', { userId: this.currentUser.id })
+    
+    let result: AuthResult
+    
+    if (this.isUsingHttpAuth) {
+      result = await HttpAuthService.updatePassword(this.currentUser.id, newPassword)
+    } else {
+      result = await (this.authService as DemoAuthService).updatePassword(this.currentUser.id, newPassword)
+    }
+    
+    if (!result.success) {
+      throw new AuthError('Erro ao atualizar senha')
+    }
+
+    console.log('✅ Senha MySQL atualizada com sucesso')
+  }
+  
+  // Renovar sessão
+  async refreshSession(): Promise<AuthSession | null> {
+    const refreshToken = localStorage.getItem('refresh_token')
+    if (!refreshToken) {
+      throw new SessionError('Refresh token não encontrado')
+    }
+
+    console.log('🔄 Refresh Session MySQL')
+    
+    let result: AuthResult
+    
+    if (this.isUsingHttpAuth) {
+      // HttpAuthService.refreshToken retorna { success: boolean; error?: string }
+      const refreshResult = await HttpAuthService.refreshToken()
+      if (refreshResult.success) {
+        // Buscar tokens atualizados do localStorage
+        const accessToken = localStorage.getItem('access_token')
+        const newRefreshToken = localStorage.getItem('refresh_token')
+        const expiresAt = localStorage.getItem('token_expires_at')
+        
+        result = {
+          success: true,
+          tokens: {
+            access_token: accessToken || '',
+            refresh_token: newRefreshToken || refreshToken,
+            expires_in: 3600, // 1 hora default
+            expires_at: expiresAt ? new Date(expiresAt).getTime() : Date.now() + 3600000,
+            token_type: 'Bearer'
+          }
+        }
+      } else {
+        result = {
+          success: false,
+          error: refreshResult.error || 'Erro no refresh token'
+        }
+      }
+    } else {
+      result = await (this.authService as DemoAuthService).refreshToken(refreshToken)
+    }
+    
+    if (!result.success || !result.tokens) {
+      throw new SessionError('Erro ao renovar sessão')
+    }
+
+    // Atualizar tokens no localStorage
+    localStorage.setItem('auth_token', result.tokens.access_token)
+    if (result.tokens.refresh_token) {
+      localStorage.setItem('refresh_token', result.tokens.refresh_token)
+    }
+
+    // Atualizar sessão no estado
+    this.currentSession = {
+      access_token: result.tokens.access_token,
+      refresh_token: result.tokens.refresh_token || refreshToken,
+      expires_at: result.tokens.expires_at || Date.now() + 86400000,
+      token_type: 'Bearer'
+    }
+    
+    console.log('✅ Sessão MySQL renovada com sucesso')
+    return this.currentSession
+  }
+  
+  // Atualizar perfil do usuário
+  async updateProfile(data: {
+    nome_completo?: string
+    telefone?: string
+    departamento?: string
+  }): Promise<Usuario> {
+    if (!this.currentUser) {
+      throw new SessionError('Usuário não autenticado')
+    }
+
+    console.log('👤 Update Profile MySQL:', { userId: this.currentUser.id })
+
+    let result: AuthResult
+    
+    if (this.isUsingHttpAuth) {
+      result = await HttpAuthService.updateUser(this.currentUser.id, data)
+    } else {
+      result = await (this.authService as DemoAuthService).updateUser(this.currentUser.id, data)
+    }
+
+    if (!result.success || !result.user) {
+      throw new DatabaseError('Erro ao atualizar perfil')
+    }
+
+    this.setAuthState(result.user)
+    console.log('✅ Perfil MySQL atualizado com sucesso')
+    
+    return result.user
   }
   
   // Gerenciar estado de autenticação
-  private setAuthState(user: Usuario, session: Session | DemoSession | null): void {
+  private setAuthState(user: Usuario): void {
     this.currentUser = user
-    this.currentSession = session
-    this.notifyListeners(user, session)
+    this.notifyListeners(user)
   }
   
   private clearAuthState(): void {
     this.currentUser = null
     this.currentSession = null
-    this.notifyListeners(null, null)
+    this.notifyListeners(null)
+  }
+  
+  private clearTokens(): void {
+    localStorage.removeItem('auth_token')
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    localStorage.removeItem('token_expires_at')
+    localStorage.removeItem('user_data')
   }
   
   // Sistema de listeners
@@ -499,46 +502,14 @@ export class UnifiedAuthService {
     }
   }
   
-  private notifyListeners(user: Usuario | null, session: Session | DemoSession | null): void {
+  private notifyListeners(user: Usuario | null): void {
     this.listeners.forEach(listener => {
       try {
-        listener(user, session)
+        listener(user)
       } catch (error) {
-        this.logError('❌ Erro em auth listener:', error)
+        console.error('❌ Erro em auth listener:', error)
       }
     })
-  }
-  
-  // Sistema de cache
-  private updateCache(key: string, user: Usuario | null, session: Session | DemoSession | null): void {
-    const config = this.configManager.getConfig()
-    if (!config.cache.enabled) return
-    
-    const cache: AuthCache = {
-      user,
-      session,
-      timestamp: Date.now(),
-      expiresAt: Date.now() + config.cache.timeout
-    }
-    
-    this.cache.set(key, cache)
-  }
-  
-  private getCache(key: string): AuthCache | null {
-    const config = this.configManager.getConfig()
-    if (!config.cache.enabled) return null
-    
-    const cache = this.cache.get(key)
-    if (!cache || Date.now() > cache.expiresAt) {
-      this.cache.delete(key)
-      return null
-    }
-    
-    return cache
-  }
-  
-  private clearCache(): void {
-    this.cache.clear()
   }
   
   // Getters para estado atual
@@ -546,7 +517,7 @@ export class UnifiedAuthService {
     return this.currentUser
   }
   
-  getCurrentSession(): Session | DemoSession | null {
+  getCurrentSession(): AuthSession | null {
     return this.currentSession
   }
   
@@ -560,10 +531,8 @@ export class UnifiedAuthService {
   
   // Utilitários de debug
   getDebugInfo() {
-    const config = this.configManager.getConfig()
-    
     return {
-      mode: config.mode,
+      mode: this.isUsingHttpAuth ? 'api' : 'demo',
       isInitialized: this.isInitialized,
       currentUser: this.currentUser ? {
         id: this.currentUser.id,
@@ -572,192 +541,25 @@ export class UnifiedAuthService {
       } : null,
       hasSession: !!this.currentSession,
       listenersCount: this.listeners.length,
-      cacheSize: this.cache.size,
       environment: import.meta.env.MODE,
-      config: config,
-      configManager: {
-        primaryMethod: this.configManager.getPrimaryLoginMethod(),
-        secondaryMethod: this.configManager.getSecondaryLoginMethod(),
-        shouldShowCredentials: this.configManager.shouldShowDemoCredentials(),
-        canAttemptLogin: this.configManager.canAttemptLogin(),
-      }
+      serviceStatus: serviceManager.getStatus(),
+      config: UNIFIED_AUTH_CONFIG
     }
   }
-  
-  // Logging interno
-  private log(message: string, data?: any): void {
-    const config = this.configManager.getConfig()
-    if (!config.debug.enabled) return
-    
-    const logLevel = config.debug.logLevel
-    
-    if (logLevel === 'minimal' && !message.includes('❌') && !message.includes('✅')) {
-      return
+
+  // Limpar recursos
+  destroy(): void {
+    if (this.serviceStatusUnsubscribe) {
+      this.serviceStatusUnsubscribe()
+      this.serviceStatusUnsubscribe = null
     }
     
-    console.log(`[UnifiedAuth] ${message}`, data || '')
-  }
-  
-  private logError(message: string, error: any): void {
-    const config = this.configManager.getConfig()
-    if (!config.debug.enabled) return
+    this.listeners = []
+    this.currentUser = null
+    this.currentSession = null
+    this.isInitialized = false
     
-    console.error(`[UnifiedAuth] ${message}`, error)
-  }
-  
-  // Utilitários
-  private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms))
-  }
-  
-  // Métodos adicionais (mantendo compatibilidade com AuthService anterior)
-  
-  async signUp(credentials: SignupCredentials): Promise<AuthResult> {
-    if (!this.configManager.isSupabaseEnabled()) {
-      return {
-        success: false,
-        error: new AuthError('Signup não disponível - apenas modo Supabase suportado')
-      }
-    }
-    
-    try {
-      // Criar conta no Supabase Auth
-      const { data, error } = await supabase.auth.signUp({
-        email: credentials.email,
-        password: credentials.password,
-        options: {
-          data: {
-            nome_completo: credentials.nome_completo,
-            telefone: credentials.telefone,
-            departamento: credentials.departamento,
-          }
-        }
-      })
-
-      if (error) {
-        throw new AuthError('Erro ao criar conta', error.message)
-      }
-
-      if (!data.user) {
-        throw new AuthError('Usuário não criado')
-      }
-
-      // Criar perfil na tabela usuarios
-      const userProfile = await this.createUserProfile(data.user.id, {
-        nome_completo: credentials.nome_completo,
-        telefone: credentials.telefone,
-        departamento: credentials.departamento,
-        centro_custo_id: credentials.centro_custo_id,
-        papel: 'solicitante', // Padrão para novos usuários
-      })
-
-      return {
-        success: true,
-        user: userProfile,
-        session: data.session,
-        message: data.session 
-          ? 'Conta criada com sucesso' 
-          : 'Conta criada. Verifique seu email para confirmar'
-      }
-
-    } catch (error) {
-      const authError = error instanceof AuthError 
-        ? error 
-        : new AuthError('Erro inesperado no cadastro')
-
-      return { success: false, error: authError }
-    }
-  }
-  
-  private async createUserProfile(userId: string, userData: CreateUserData): Promise<Usuario> {
-    try {
-      const { data, error } = await supabase
-        .from('usuarios')
-        .insert({
-          id: userId,
-          email: '', // Será preenchido via trigger ou atualização posterior
-          nome_completo: userData.nome_completo,
-          telefone: userData.telefone,
-          departamento: userData.departamento,
-          centro_custo_id: userData.centro_custo_id,
-          papel: userData.papel || 'solicitante',
-          ativo: true,
-        })
-        .select(`
-          *,
-          centro_custo:centros_custo(
-            id,
-            codigo,
-            nome,
-            descricao
-          )
-        `)
-        .single()
-
-      if (error) {
-        throw new DatabaseError('Erro ao criar perfil do usuário', error.code)
-      }
-
-      return data
-    } catch (error) {
-      if (error instanceof DatabaseError) throw error
-      
-      this.logError('❌ Erro inesperado ao criar perfil:', error)
-      throw new DatabaseError('Erro inesperado ao criar perfil')
-    }
-  }
-  
-  async resetPassword(data: ResetPasswordData): Promise<void> {
-    if (!this.configManager.isSupabaseEnabled()) {
-      throw new AuthError('Reset de senha não disponível - apenas modo Supabase suportado')
-    }
-    
-    const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
-      redirectTo: data.redirectTo || `${window.location.origin}/reset-password`,
-    })
-
-    if (error) {
-      throw new AuthError('Erro ao enviar email de recuperação', error.message)
-    }
-  }
-  
-  async updatePassword(data: UpdatePasswordData): Promise<void> {
-    if (!this.configManager.isSupabaseEnabled()) {
-      throw new AuthError('Atualização de senha não disponível - apenas modo Supabase suportado')
-    }
-    
-    const { error } = await supabase.auth.updateUser({ 
-      password: data.newPassword 
-    })
-
-    if (error) {
-      throw new AuthError('Erro ao atualizar senha', error.message)
-    }
-  }
-  
-  async refreshSession(): Promise<Session | null> {
-    if (this.configManager.isDemoEnabled() && this.configManager.getMode() === 'demo') {
-      // Em modo demo, apenas verificar se a sessão ainda é válida
-      const cache = this.getCache('current_user')
-      if (cache?.session && 'expires_at' in cache.session) {
-        if (Date.now() < cache.session.expires_at) {
-          return cache.session as any
-        }
-      }
-      return null
-    }
-    
-    if (!this.configManager.isSupabaseEnabled()) {
-      throw new AuthError('Refresh de sessão não disponível - Supabase não configurado')
-    }
-    
-    const { data, error } = await supabase.auth.refreshSession()
-
-    if (error) {
-      throw new SessionError('Erro ao renovar sessão')
-    }
-
-    return data.session
+    console.log('🗑️ UnifiedAuthService: Recursos limpos')
   }
 }
 

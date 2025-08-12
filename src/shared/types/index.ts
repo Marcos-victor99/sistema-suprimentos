@@ -241,6 +241,26 @@ export type Permission =
   | 'config:read'
   | 'config:update'
 
+// Endereço completo
+export interface EnderecoCompleto {
+  cep: string
+  logradouro: string
+  numero: string
+  complemento?: string
+  bairro: string
+  cidade: string
+  uf: string
+  pais: string
+  referencia?: string
+  tipo: 'residencial' | 'comercial' | 'entrega' | 'cobranca'
+}
+
+// Estados do Brasil
+export type EstadoBrasil = 
+  | 'AC' | 'AL' | 'AP' | 'AM' | 'BA' | 'CE' | 'DF' | 'ES' | 'GO' 
+  | 'MA' | 'MT' | 'MS' | 'MG' | 'PA' | 'PB' | 'PR' | 'PE' | 'PI' 
+  | 'RJ' | 'RN' | 'RS' | 'RO' | 'RR' | 'SC' | 'SP' | 'SE' | 'TO'
+
 // Utilitários de tipos
 export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 export type RequiredFields<T, K extends keyof T> = T & Required<Pick<T, K>>

@@ -9,7 +9,7 @@ import type {
   UpdatePasswordData 
 } from '@/features/auth/types'
 import type { Session } from '@supabase/supabase-js'
-import UnifiedAuthService from './UnifiedAuthService'
+import { authService as UnifiedAuthService } from './services'
 
 // Query keys centralizadas para consistência
 export const AUTH_QUERY_KEYS = {
@@ -394,6 +394,7 @@ export const AuthQueryUtils = {
  * Hook combinado para facilitar o uso
  */
 export function useAuth() {
+  const authInitialization = useAuthInitialization()
   const authData = useAuthData()
   const loginMutation = useLoginMutation()
   const logoutMutation = useLogoutMutation()
@@ -404,8 +405,9 @@ export function useAuth() {
     user: authData.data?.user || null,
     session: authData.data?.session || null,
     isAuthenticated: authData.data?.isAuthenticated || false,
-    isLoading: authData.isLoading,
-    error: authData.error,
+    isLoading: authInitialization.isLoading || authData.isLoading,
+    isInitialized: authInitialization.data?.isInitialized || false,
+    error: authInitialization.error || authData.error,
     
     // Actions
     login: loginMutation.mutateAsync,
@@ -419,5 +421,9 @@ export function useAuth() {
     
     // Utilitários
     refetch: authData.refetch,
+    retry: () => {
+      authInitialization.refetch()
+      authData.refetch()
+    },
   }
 }

@@ -3,15 +3,12 @@
  * Exports centralizados para facilitar importações
  */
 
-// Serviço principal unificado
-export { default as UnifiedAuthService } from './UnifiedAuthService'
+// Serviços principais (importação sem dependência circular)
+export { UnifiedAuthService, authService, AuthService } from './services'
 
-// Sistema de configuração
-export { default as AuthConfigManager } from './AuthConfig'
-export type { AuthConfiguration, AuthMode } from './AuthConfig'
+// Sistema de configuração removido - usando configuração direta no UnifiedAuthService
 
-// AuthProvider simplificado
-export { AuthProvider as SimplifiedAuthProvider, useAuthContext as useSimplifiedAuthContext } from './SimplifiedAuthProvider'
+// AuthProvider simplificado removido - usando AuthProvider principal em features/auth
 
 // Sistema de tratamento de erros
 export { AuthErrorHandler } from './AuthErrorHandler'
@@ -42,21 +39,47 @@ export {
   AUTH_QUERY_KEYS,
 } from './AuthQueries'
 
-// Hooks refatorados
-export { useAuth as useAuthRefactored, useAuthDebug as useAuthDebugRefactored } from './useAuthRefactored'
 
-// Ferramentas de debug avançado
-export { AuthDebugTools, useAuthDebug } from './AuthDebugTools'
-export type { AuthDebugInfo } from './AuthDebugTools'
+// Hooks refatorados removidos
 
-// Debug Dashboard e Error Tracking
-export { default as AuthDebugDashboard } from './components/AuthDebugDashboard'
+// Ferramentas de debug avançado removidas
+
+// Debug Dashboard e Error Tracking removidos
 export { 
   default as AuthErrorNotifications, 
-  AuthErrorBadge,
-  useAuthErrorTracking 
+  AuthErrorBadge
 } from './components/AuthErrorNotifications'
 export { useAuthErrorTracking, useAuthErrorCounts } from './hooks/useAuthErrorTracking'
+
+// Serviços de segurança
+export { default as PasswordService } from './PasswordService'
+export { authRateLimiter } from './RateLimiter'
+export { default as SecureCookieManager } from './SecureCookieManager'
+export { default as CsrfProtection } from '@/lib/security/CsrfProtection'
+
+// Schemas de validação (re-export das validações)
+export {
+  loginSchema,
+  signupSchema,
+  resetPasswordSchema,
+  newPasswordSchema,
+  changePasswordSchema,
+  profileSchema,
+  authValidationUtils
+} from '@/features/auth/schemas/loginSchema'
+
+// Componentes de loading (re-export)
+export {
+  Skeleton,
+  TextSkeleton,
+  LoginFormSkeleton,
+  UserCardSkeleton,
+  ListSkeleton,
+  DashboardCardSkeleton,
+  TableSkeleton,
+  LoadingSkeleton,
+  PageSkeleton
+} from '@/shared/components/LoadingSkeleton'
 
 // Re-exports de tipos importantes
 export type {
@@ -72,6 +95,20 @@ export type {
   Role,
   Permission,
 } from '@/features/auth/types'
+
+// Types dos schemas de validação
+export type {
+  LoginFormData,
+  SignupFormData,
+  ResetPasswordFormData,
+  NewPasswordFormData,
+  ChangePasswordFormData,
+  ProfileFormData
+} from '@/features/auth/schemas/loginSchema'
+
+// Hooks de autenticação (para facilitar importação)
+export { useAuth as useAuthMain } from '@/features/auth/hooks/useAuth'
+
 
 /**
  * Exemplo de uso:

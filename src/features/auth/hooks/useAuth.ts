@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthContext } from '../components/AuthProvider'
-import { AuthService } from '@/shared/lib/authService'
+// AuthService removido - usando UnifiedAuthService via context
 import type { 
   LoginCredentials, 
   SignupCredentials, 
@@ -49,7 +49,7 @@ export function useAuth() {
   // Login com cache invalidation e fallback
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
-      const result = await AuthService.signIn(email, password)
+      const result = await contextSignIn(email, password)
       
       if (result.success && result.user) {
         // Invalidar todas as queries relacionadas ao usuário
@@ -57,8 +57,8 @@ export function useAuth() {
           queryKey: ['auth'] 
         })
         
-        // Se não estiver em modo demo, precarregar dados essenciais
-        if (!AuthService.isDemoMode() && result.user.id) {
+        // Precarregar dados essenciais
+        if (result.user.id) {
           queryClient.prefetchQuery({
             queryKey: ['user', 'permissions', result.user.id],
             queryFn: () => Promise.resolve(result.user),
@@ -72,7 +72,7 @@ export function useAuth() {
       console.error('❌ Erro no login:', error)
       throw error
     }
-  }, [queryClient])
+  }, [contextSignIn, queryClient])
 
   // Manter compatibilidade com login via credentials
   const login = useCallback(async (credentials: LoginCredentials): Promise<AuthResult> => {

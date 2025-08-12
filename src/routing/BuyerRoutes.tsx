@@ -19,7 +19,7 @@ import { Loading } from '@/shared/components/atoms/Loading'
 
 // Lazy loading das páginas de compradores
 const BuyerLogin = React.lazy(() => import('@/pages/private/CompradoresLoginPage'))
-const DashboardOverview = React.lazy(() => import('@/domains/buyer-dashboard/pages/DashboardOverviewPage'))
+const DashboardOverview = React.lazy(() => import('@/shared/components/dashboards/CompradoresDashboard'))
 const SolicitationsManagement = React.lazy(() => import('@/pages/private/SolicitationsPage'))
 const SolicitationDetails = React.lazy(() => import('@/pages/private/SolicitationsPage'))
 const ApprovalsQueue = React.lazy(() => import('@/pages/private/ApprovalsPage'))
@@ -30,6 +30,12 @@ const UserManagement = React.lazy(() => import('@/pages/private/RegistryPage'))
 const SystemSettings = React.lazy(() => import('@/pages/private/DashboardPage'))
 const BuyerProfile = React.lazy(() => import('@/pages/private/DashboardPage'))
 const NotificationCenter = React.lazy(() => import('@/pages/private/DashboardPage'))
+
+// Lazy loading dos novos módulos de registro
+const ProductManagement = React.lazy(() => import('@/features/registry/products/pages/ProductManagementPage'))
+const SupplierRegistry = React.lazy(() => import('@/features/registry/suppliers/pages/SupplierManagementPage'))
+const CarrierManagement = React.lazy(() => import('@/features/registry/carriers/pages/CarrierManagementPage'))
+const DeliveryTracking = React.lazy(() => import('@/features/registry/tracking/pages/DeliveryTrackingPage'))
 
 // Componente de loading para dashboard
 function BuyerLoadingFallback() {
@@ -100,12 +106,51 @@ function BuyerNotFound() {
  * Todas as rotas aqui requerem autenticação e papel de comprador
  */
 export function BuyerRoutes() {
+  // 🚨 BYPASS TEMPORÁRIO PARA DESENVOLVIMENTO - DASHBOARD SEM GUARD
+  const isDevelopment = process.env.NODE_ENV === 'development'
+  
+  console.log('[BuyerRoutes] 🔍 Modo:', { 
+    NODE_ENV: process.env.NODE_ENV, 
+    isDevelopment,
+    bypassAtivo: isDevelopment 
+  })
+
   return (
     <BuyerContextProvider>
       <Suspense fallback={<BuyerLoadingFallback />}>
         <Routes>
           {/* Login de comprador (semi-público) */}
           <Route path="/login/comprador" element={<BuyerLogin />} />
+          
+          {/* 🚨 BYPASS DESENVOLVIMENTO - Dashboard COM BuyerDashboardLayout */}
+          {isDevelopment && (
+            <Route 
+              path="/compradores/dashboard" 
+              element={
+                <BuyerDashboardLayout>
+                  <div>
+                    <div style={{ 
+                      position: 'fixed', 
+                      top: 0, 
+                      left: 0, 
+                      right: 0, 
+                      backgroundColor: '#ff6b35', 
+                      color: 'white', 
+                      padding: '8px', 
+                      textAlign: 'center', 
+                      fontSize: '14px', 
+                      zIndex: 9999 
+                    }}>
+                      🚨 MODO DESENVOLVIMENTO - Bypass de autenticação ativo (com sidebar)
+                    </div>
+                    <div style={{ paddingTop: '40px' }}>
+                      <DashboardOverview />
+                    </div>
+                  </div>
+                </BuyerDashboardLayout>
+              } 
+            />
+          )}
           
           {/* Rotas protegidas - requerem autenticação de comprador */}
           <Route
@@ -116,7 +161,7 @@ export function BuyerRoutes() {
                   <Routes>
                     {/* Dashboard principal */}
                     <Route path="/" element={<Navigate to="/compradores/dashboard" replace />} />
-                    <Route path="/dashboard" element={<DashboardOverview />} />
+                    {!isDevelopment && <Route path="/dashboard" element={<DashboardOverview />} />}
                     
                     {/* Gestão de Solicitações */}
                     <Route path="/solicitacoes" element={<SolicitationsManagement />} />
@@ -134,10 +179,27 @@ export function BuyerRoutes() {
                     <Route path="/pedidos/novo" element={<OrdersManagement />} />
                     <Route path="/pedidos/:id" element={<OrdersManagement />} />
                     
-                    {/* Gestão de Fornecedores */}
+                    {/* Gestão de Fornecedores - Rota legada mantida por compatibilidade */}
                     <Route path="/fornecedores" element={<SuppliersManagement />} />
                     <Route path="/fornecedores/novo" element={<SuppliersManagement />} />
                     <Route path="/fornecedores/:id" element={<SuppliersManagement />} />
+                    
+                    {/* Módulos de Cadastro */}
+                    <Route path="/cadastros/produtos" element={<ProductManagement />} />
+                    <Route path="/cadastros/produtos/novo" element={<ProductManagement />} />
+                    <Route path="/cadastros/produtos/:id" element={<ProductManagement />} />
+                    
+                    <Route path="/cadastros/fornecedores" element={<SupplierRegistry />} />
+                    <Route path="/cadastros/fornecedores/novo" element={<SupplierRegistry />} />
+                    <Route path="/cadastros/fornecedores/:id" element={<SupplierRegistry />} />
+                    
+                    <Route path="/cadastros/transportadoras" element={<CarrierManagement />} />
+                    <Route path="/cadastros/transportadoras/novo" element={<CarrierManagement />} />
+                    <Route path="/cadastros/transportadoras/:id" element={<CarrierManagement />} />
+                    
+                    {/* Módulo de Rastreamento */}
+                    <Route path="/rastreamento" element={<DeliveryTracking />} />
+                    <Route path="/rastreamento/:trackingId" element={<DeliveryTracking />} />
                     
                     {/* Relatórios e Analytics */}
                     <Route path="/relatorios" element={<ReportsAndAnalytics />} />
@@ -187,17 +249,24 @@ export function BuyerRoutes() {
   )
 }
 
-// Caminhos das rotas de compradores
+// Caminhos das rotas de compradores expandidos
 export const buyerPaths = {
   login: '/login/comprador',
   dashboard: '/compradores/dashboard',
   solicitacoes: '/compradores/solicitacoes',
   aprovacoes: '/compradores/aprovacoes',
   pedidos: '/compradores/pedidos',
-  fornecedores: '/compradores/fornecedores',
+  fornecedores: '/compradores/fornecedores', // Rota legada
   relatorios: '/compradores/relatorios',
   perfil: '/compradores/perfil',
   notificacoes: '/compradores/notificacoes',
+  // Novos módulos de cadastro
+  cadastros: {
+    produtos: '/compradores/cadastros/produtos',
+    fornecedores: '/compradores/cadastros/fornecedores',
+    transportadoras: '/compradores/cadastros/transportadoras'
+  },
+  rastreamento: '/compradores/rastreamento',
   admin: {
     usuarios: '/compradores/admin/usuarios',
     sistema: '/compradores/admin/sistema',
@@ -205,20 +274,8 @@ export const buyerPaths = {
   }
 } as const
 
-// Helper para verificar se uma rota é de comprador
-export function isBuyerRoute(pathname: string): boolean {
-  return pathname.startsWith('/compradores') || pathname === '/login/comprador'
-}
-
-// Helper para verificar se uma rota requer autenticação de comprador
-export function requiresBuyerAuth(pathname: string): boolean {
-  return pathname.startsWith('/compradores')
-}
-
-// Helper para verificar se uma rota requer privilégios de admin
-export function requiresAdminAuth(pathname: string): boolean {
-  return pathname.startsWith('/compradores/admin')
-}
+// Helpers para verificar rotas - importados do utilitário
+export { isBuyerRoute, requiresBuyerAuth, requiresAdminAuth } from '@/shared/utils/route-utils'
 
 // Navegação breadcrumb para área de compradores
 export function getBuyerBreadcrumb(pathname: string): Array<{ label: string; path?: string }> {

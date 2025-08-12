@@ -4,11 +4,17 @@
  */
 
 import React, { Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 
 // Routers específicos
-import { PublicRoutes, isPublicRoute } from './PublicRoutes'
-import { BuyerRoutes, isBuyerRoute } from './BuyerRoutes'
+import { PublicRoutes } from './PublicRoutes'
+import { BuyerRoutes } from './BuyerRoutes'
+
+// Guards
+import { AuthGuard } from './guards/AuthGuard'
+
+// Utilitários de rota
+import { isPublicRoute, isBuyerRoute, getCurrentAreaType, getAreaBaseUrl } from '@/shared/utils/route-utils'
 
 // Componentes de loading
 import { Loading } from '@/shared/components/atoms/Loading'
@@ -39,17 +45,25 @@ function GlobalLoadingFallback() {
 function RouteDetector() {
   const location = useLocation()
   
+  // Debug: log da detecção de rota
+  console.log('🔍 RouteDetector - Pathname:', location.pathname)
+  console.log('🔍 isBuyerRoute:', isBuyerRoute(location.pathname))
+  console.log('🔍 isPublicRoute:', isPublicRoute(location.pathname))
+  
   // Detectar se é rota de comprador
   if (isBuyerRoute(location.pathname)) {
+    console.log('✅ Direcionando para BuyerRoutes')
     return <BuyerRoutes />
   }
   
   // Detectar se é rota pública
   if (isPublicRoute(location.pathname)) {
+    console.log('✅ Direcionando para PublicRoutes')
     return <PublicRoutes />
   }
   
   // Fallback para rotas desconhecidas - tentar rota pública primeiro
+  console.log('⚠️ Rota desconhecida - usando PublicRoutes como fallback')
   return <PublicRoutes />
 }
 
@@ -113,40 +127,38 @@ export function AppRouter() {
   return (
     <ErrorBoundary fallback={RouterErrorFallback}>
       <Suspense fallback={<GlobalLoadingFallback />}>
-        <RouteDetector />
+        <Routes>
+          {/* Rota raiz com AuthGuard - FORÇA redirecionamento para login */}
+          <Route 
+            path="/" 
+            element={
+              <AuthGuard>
+                <div>Redirecionando para login...</div>
+              </AuthGuard>
+            } 
+          />
+          
+          {/* Rotas de login STANDALONE - completamente independentes */}
+          <Route path="/login" element={<Navigate to="/login/comprador" replace />} />
+          <Route 
+            path="/login/comprador" 
+            element={React.createElement(React.lazy(() => import('@/pages/private/StandaloneLoginPage')))}
+          />
+          
+          {/* Sistema de detecção automática para outras rotas */}
+          <Route path="*" element={<RouteDetector />} />
+        </Routes>
       </Suspense>
     </ErrorBoundary>
   )
 }
 
 /**
- * Utilidades de roteamento
+ * Utilidades de roteamento - movidas para @/shared/utils/route-utils
  */
 
-// Obter tipo de área atual
-export function getCurrentAreaType(pathname: string): 'public' | 'buyer' | 'unknown' {
-  if (isBuyerRoute(pathname)) return 'buyer'
-  if (isPublicRoute(pathname)) return 'public'
-  return 'unknown'
-}
-
-// Obter URL base para área atual
-export function getAreaBaseUrl(areaType: 'public' | 'buyer'): string {
-  switch (areaType) {
-    case 'public':
-      return '/'
-    case 'buyer':
-      return '/compradores/dashboard'
-    default:
-      return '/'
-  }
-}
-
-// Navegação programática com detecção de área
-export function navigateToArea(areaType: 'public' | 'buyer') {
-  const baseUrl = getAreaBaseUrl(areaType)
-  window.location.href = baseUrl
-}
+// Re-exportar para compatibilidade (deprecado)
+export { getCurrentAreaType, getAreaBaseUrl, navigateToArea } from '@/shared/utils/route-utils'
 
 // Hook para obter informações da rota atual
 export function useRouteInfo() {
