@@ -1,11 +1,11 @@
 /**
  * LoginPage - Página de login profissional integrada com banco de dados
- * Design moderno e autenticação real via DatabaseAuthService
+ * Design moderno e autenticação real via UnifiedAuthService
  */
 
 import React, { useState, useCallback } from 'react'
 import { Navigate } from 'react-router-dom'
-import DatabaseAuthService from '@/lib/auth/DatabaseAuthService'
+import { UnifiedAuthService } from '@/lib/auth/UnifiedAuthService'
 import type { AuthResult } from '@/features/auth/types'
 
 // Componentes visuais
@@ -118,8 +118,8 @@ export function StandaloneLoginPage() {
     setErrors({})
 
     try {
-      const databaseAuthService = DatabaseAuthService.getInstance()
-      const result: AuthResult = await databaseAuthService.validateCredentials({
+      const authService = UnifiedAuthService.getInstance()
+      const result: AuthResult = await authService.signIn({
         email: formData.email.toLowerCase().trim(),
         password: formData.password
       })

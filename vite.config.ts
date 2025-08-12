@@ -27,6 +27,19 @@ export default defineConfig({
       '@/widgets': path.resolve(__dirname, './src/widgets')
     }
   },
+
+  optimizeDeps: {
+    exclude: ['@prisma/client']
+  },
+
+  ssr: {
+    noExternal: [],
+  },
+
+  define: {
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    global: 'globalThis'
+  },
   
   build: {
     outDir: 'dist',
@@ -35,16 +48,11 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          supabase: ['@supabase/supabase-js'],
           ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select'],
           forms: ['react-hook-form', '@hookform/resolvers', 'zod'],
           query: ['@tanstack/react-query']
         }
       }
     }
-  },
-  
-  define: {
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString())
   }
 })
