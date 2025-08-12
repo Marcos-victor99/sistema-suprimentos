@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useReducer, useCallback } from 'react'
-import { MySQLAuthService } from '@/lib/database/MySQLAuthService'
+import { AuthApiService } from '@/lib/api/AuthApiService'
 import type { 
   AuthContextValue, 
   AuthState, 
@@ -93,8 +93,8 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
 // Context
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-// Instância do MySQLAuthService
-const authService = new MySQLAuthService()
+// Instância do AuthApiService (HTTP client - sem Prisma no browser)
+const authService = new AuthApiService()
 
 // Função para buscar dados completos do usuário
 async function fetchUserData(userId: string): Promise<Usuario | null> {
