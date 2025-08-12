@@ -1,405 +1,711 @@
 /**
- * Design Tokens - Tema Corporativo (Compradores)
- * Paleta profissional com grays e blues sóbrios
- * Foco na produtividade e densidade de informação
+ * Design Tokens - Tema Corporativo Avançado (Compradores)
+ * Sistema de design profissional com tokens semânticos
+ * Foco na produtividade, acessibilidade e experiência premium
  */
 
-// Cores principais - palette corporativa
+import { foundations } from './foundations'
+import { semanticTokens } from './semantic-tokens'
+
+const { colors: globalColors, typography, spacing, borderRadius, elevation, animation, layout } = foundations
+const { brand, ui, text, interactive, components } = semanticTokens
+
+// ===== BUYER-SPECIFIC THEME TOKENS =====
+
+/**
+ * Buyer Theme Colors
+ * Paleta específica para o contexto de compradores
+ */
 export const buyerColors = {
-  // Primárias - Blues profissionais
-  primary: {
-    50: '#f8fafc',
-    100: '#f1f5f9',
-    200: '#e2e8f0',
-    300: '#cbd5e1',
-    400: '#94a3b8',
-    500: '#64748b', // Azul slate profissional
-    600: '#475569',
-    700: '#334155',
-    800: '#1e293b',
-    900: '#0f172a',
-    950: '#020617'
+  // Cores da marca - derivadas dos tokens semânticos
+  brand: {
+    primary: brand.primary,
+    secondary: brand.secondary,
   },
-  
-  // Secundárias - Blues para ações
-  secondary: {
-    50: '#eff6ff',
-    100: '#dbeafe',
-    200: '#bfdbfe',
-    300: '#93c5fd',
-    400: '#60a5fa',
-    500: '#2563eb', // Azul para ações importantes
-    600: '#1d4ed8',
-    700: '#1e40af',
-    800: '#1e3a8a',
-    900: '#172554',
-    950: '#0f1629'
+
+  // Cores de UI - contextualizadas para compradores
+  ui: {
+    ...ui,
+    // Sobrescrever cores específicas para o contexto de compras
+    background: {
+      ...ui.background,
+      dashboard: globalColors.neutral[50],    // Fundo principal do dashboard
+      sidebar: globalColors.blue[900],        // Sidebar escura profissional
+      header: globalColors.neutral[0],        // Header branco limpo
+      card: globalColors.neutral[0],          // Cards brancos
+      table: globalColors.neutral[0],         // Tabelas brancas
+      tableHeader: globalColors.neutral[50],  // Cabeçalho de tabela
+      tableStripe: globalColors.neutral[25],  // Listras de tabela
+    },
+    
+    surface: {
+      ...ui.surface,
+      kpi: globalColors.neutral[0],           // Cards de KPI
+      chart: globalColors.neutral[0],         // Fundo de gráficos
+      widget: globalColors.neutral[0],        // Widgets
+    },
   },
-  
-  // Neutras - escala cinza profissional
-  neutral: {
-    50: '#fafafa',
-    100: '#f5f5f5',
-    200: '#e5e5e5',
-    300: '#d4d4d4',
-    400: '#a3a3a3',
-    500: '#737373',
-    600: '#525252',
-    700: '#404040',
-    800: '#262626',
-    900: '#171717',
-    950: '#0a0a0a'
+
+  // Cores de texto - hierarquia específica
+  text: {
+    ...text,
+    // Textos específicos do dashboard
+    kpiValue: globalColors.blue[800],         // Valores de KPI
+    kpiLabel: globalColors.neutral[600],      // Labels de KPI
+    tableHeader: globalColors.neutral[700],   // Cabeçalhos de tabela
+    tableCell: globalColors.neutral[800],     // Células de tabela
+    sidebarLabel: globalColors.neutral[300],  // Labels da sidebar
+    sidebarActive: globalColors.neutral[0],   // Item ativo da sidebar
   },
-  
-  // Estado - cores funcionais profissionais
-  success: {
-    50: '#f0fdf4',
-    500: '#059669', // Verde mais sóbrio
-    600: '#047857',
-    700: '#065f46',
-    800: '#064e3b'
+
+  // Cores interativas - estados específicos
+  interactive: {
+    ...interactive,
+    // Botões específicos para compras
+    purchase: {
+      default: globalColors.semantic.success[600],
+      hover: globalColors.semantic.success[700],
+      active: globalColors.semantic.success[800],
+      disabled: globalColors.neutral[300],
+    },
+    
+    approve: {
+      default: globalColors.semantic.success[600],
+      hover: globalColors.semantic.success[700],
+      active: globalColors.semantic.success[800],
+      disabled: globalColors.neutral[300],
+    },
+    
+    reject: {
+      default: globalColors.semantic.error[600],
+      hover: globalColors.semantic.error[700],
+      active: globalColors.semantic.error[800],
+      disabled: globalColors.neutral[300],
+    },
+    
+    pending: {
+      default: globalColors.semantic.warning[600],
+      hover: globalColors.semantic.warning[700],
+      active: globalColors.semantic.warning[800],
+      disabled: globalColors.neutral[300],
+    },
   },
-  
-  warning: {
-    50: '#fffbeb',
-    500: '#d97706', // Âmbar profissional
-    600: '#b45309',
-    700: '#92400e',
-    800: '#78350f'
+
+  // Status específicos para processo de compras
+  status: {
+    draft: {
+      background: globalColors.neutral[100],
+      color: globalColors.neutral[700],
+      border: globalColors.neutral[300],
+    },
+    pending: {
+      background: globalColors.semantic.warning[100],
+      color: globalColors.semantic.warning[700],
+      border: globalColors.semantic.warning[300],
+    },
+    inReview: {
+      background: globalColors.semantic.info[100],
+      color: globalColors.semantic.info[700],
+      border: globalColors.semantic.info[300],
+    },
+    approved: {
+      background: globalColors.semantic.success[100],
+      color: globalColors.semantic.success[700],
+      border: globalColors.semantic.success[300],
+    },
+    rejected: {
+      background: globalColors.semantic.error[100],
+      color: globalColors.semantic.error[700],
+      border: globalColors.semantic.error[300],
+    },
+    completed: {
+      background: globalColors.neutral[100],
+      color: globalColors.neutral[700],
+      border: globalColors.neutral[300],
+    },
+    cancelled: {
+      background: globalColors.neutral[100],
+      color: globalColors.neutral[500],
+      border: globalColors.neutral[200],
+    },
   },
-  
-  error: {
-    50: '#fef2f2',
-    500: '#dc2626', // Vermelho sóbrio
-    600: '#b91c1c',
-    700: '#991b1b',
-    800: '#7f1d1d'
+
+  // Prioridades
+  priority: {
+    low: {
+      background: globalColors.neutral[100],
+      color: globalColors.neutral[600],
+      border: globalColors.neutral[300],
+    },
+    medium: {
+      background: globalColors.semantic.warning[100],
+      color: globalColors.semantic.warning[600],
+      border: globalColors.semantic.warning[300],
+    },
+    high: {
+      background: globalColors.semantic.error[100],
+      color: globalColors.semantic.error[600],
+      border: globalColors.semantic.error[300],
+    },
+    urgent: {
+      background: globalColors.semantic.error[200],
+      color: globalColors.semantic.error[800],
+      border: globalColors.semantic.error[400],
+    },
   },
-  
-  info: {
-    50: '#eff6ff',
-    500: '#2563eb',
-    600: '#1d4ed8',
-    700: '#1e40af',
-    800: '#1e3a8a'
-  },
-  
-  // Cores específicas de dashboard
-  dashboard: {
-    sidebar: '#1e293b',
-    header: '#ffffff',
-    background: '#f8fafc',
-    cardBackground: '#ffffff',
-    border: '#e2e8f0',
-    text: {
-      primary: '#0f172a',
-      secondary: '#475569',
-      muted: '#94a3b8'
-    }
-  }
 } as const
 
-// Gradientes corporativos - sutis
+/**
+ * Buyer Gradients
+ * Gradientes sutis para elementos corporativos
+ */
 export const buyerGradients = {
-  header: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-  sidebar: 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)',
-  card: 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
-  button: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-  success: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-  warning: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
-  danger: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)'
+  // Gradientes de fundo
+  header: `linear-gradient(135deg, ${globalColors.neutral[0]} 0%, ${globalColors.neutral[50]} 100%)`,
+  sidebar: `linear-gradient(180deg, ${globalColors.blue[900]} 0%, ${globalColors.blue[950]} 100%)`,
+  dashboard: `linear-gradient(135deg, ${globalColors.neutral[50]} 0%, ${globalColors.neutral[100]} 100%)`,
+  
+  // Gradientes de componentes
+  card: `linear-gradient(145deg, ${globalColors.neutral[0]} 0%, ${globalColors.neutral[50]} 100%)`,
+  cardHover: `linear-gradient(145deg, ${globalColors.neutral[0]} 0%, ${globalColors.neutral[25]} 100%)`,
+  
+  // Gradientes de botões
+  primary: `linear-gradient(135deg, ${globalColors.indigo[600]} 0%, ${globalColors.indigo[700]} 100%)`,
+  secondary: `linear-gradient(135deg, ${globalColors.neutral[100]} 0%, ${globalColors.neutral[200]} 100%)`,
+  success: `linear-gradient(135deg, ${globalColors.semantic.success[600]} 0%, ${globalColors.semantic.success[700]} 100%)`,
+  warning: `linear-gradient(135deg, ${globalColors.semantic.warning[600]} 0%, ${globalColors.semantic.warning[700]} 100%)`,
+  error: `linear-gradient(135deg, ${globalColors.semantic.error[600]} 0%, ${globalColors.semantic.error[700]} 100%)`,
+  
+  // Gradientes funcionais
+  kpiCard: `linear-gradient(135deg, ${globalColors.neutral[0]} 0%, ${globalColors.indigo[25]} 100%)`,
+  chartBackground: `linear-gradient(180deg, ${globalColors.neutral[0]} 0%, ${globalColors.neutral[25]} 100%)`,
+  
+  // Overlays
+  overlay: 'linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 100%)',
+  modalOverlay: 'linear-gradient(0deg, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.6) 100%)',
 } as const
 
-// Typography - compacta e legível para alta densidade
+/**
+ * Buyer Typography
+ * Sistema tipográfico específico para alta densidade de informação
+ */
 export const buyerTypography = {
-  fontFamily: {
-    sans: ['Inter', 'system-ui', 'sans-serif'],
-    mono: ['JetBrains Mono', 'Consolas', 'monospace']
-  },
+  // Famílias de fonte - usando tokens base
+  fontFamily: typography.fontFamily,
   
+  // Tamanhos - hierarquia específica para dashboards
   fontSize: {
-    xs: ['0.75rem', { lineHeight: '1rem' }],
-    sm: ['0.875rem', { lineHeight: '1.2rem' }],
-    base: ['1rem', { lineHeight: '1.4rem' }],
-    lg: ['1.125rem', { lineHeight: '1.5rem' }],
-    xl: ['1.25rem', { lineHeight: '1.6rem' }],
-    '2xl': ['1.5rem', { lineHeight: '1.8rem' }],
-    '3xl': ['1.875rem', { lineHeight: '2rem' }],
-    '4xl': ['2.25rem', { lineHeight: '2.4rem' }]
+    // Micro textos
+    '2xs': typography.fontSize['2xs'],
+    xs: typography.fontSize.xs,
+    
+    // Textos base
+    sm: typography.fontSize.sm,
+    base: typography.fontSize.base,
+    lg: typography.fontSize.lg,
+    
+    // Títulos
+    xl: typography.fontSize.xl,
+    '2xl': typography.fontSize['2xl'],
+    '3xl': typography.fontSize['3xl'],
+    '4xl': typography.fontSize['4xl'],
+    
+    // Displays
+    '5xl': typography.fontSize['5xl'],
+    '6xl': typography.fontSize['6xl'],
   },
   
+  // Pesos - simplificados para corporativo
   fontWeight: {
-    normal: '400',
-    medium: '500',
-    semibold: '600',
-    bold: '700'
+    normal: typography.fontWeight.normal,
+    medium: typography.fontWeight.medium,
+    semibold: typography.fontWeight.semibold,
+    bold: typography.fontWeight.bold,
   },
   
-  // Específico para dashboard - valores fixos para evitar referência circular
-  dashboard: {
-    heading: {
-      fontSize: '1.5rem',
-      fontWeight: '700',
-      lineHeight: '1.8rem'
+  // Line heights - otimizados para legibilidade
+  lineHeight: {
+    none: typography.lineHeight.none,
+    tight: typography.lineHeight.tight,
+    normal: typography.lineHeight.normal,
+    relaxed: typography.lineHeight.relaxed,
+  },
+  
+  // Hierarquia semântica para dashboard
+  semantic: {
+    // Displays e títulos principais
+    displayLarge: {
+      fontSize: typography.fontSize['4xl'][0],
+      lineHeight: typography.fontSize['4xl'][1].lineHeight,
+      fontWeight: typography.fontWeight.bold,
+      letterSpacing: typography.letterSpacing.tight,
     },
-    subheading: {
-      fontSize: '1.125rem',
-      fontWeight: '600',
-      lineHeight: '1.5rem'
+    
+    displayMedium: {
+      fontSize: typography.fontSize['3xl'][0],
+      lineHeight: typography.fontSize['3xl'][1].lineHeight,
+      fontWeight: typography.fontWeight.bold,
+      letterSpacing: typography.letterSpacing.normal,
     },
-    body: {
-      fontSize: '0.875rem',
-      fontWeight: '400',
-      lineHeight: '1.2rem'
+    
+    // Títulos de seção
+    heading1: {
+      fontSize: typography.fontSize['2xl'][0],
+      lineHeight: typography.fontSize['2xl'][1].lineHeight,
+      fontWeight: typography.fontWeight.bold,
+      letterSpacing: typography.letterSpacing.normal,
     },
-    caption: {
-      fontSize: '0.75rem',
-      fontWeight: '400',
-      lineHeight: '1rem'
-    }
-  }
+    
+    heading2: {
+      fontSize: typography.fontSize.xl[0],
+      lineHeight: typography.fontSize.xl[1].lineHeight,
+      fontWeight: typography.fontWeight.semibold,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    heading3: {
+      fontSize: typography.fontSize.lg[0],
+      lineHeight: typography.fontSize.lg[1].lineHeight,
+      fontWeight: typography.fontWeight.semibold,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    // Corpo de texto
+    bodyLarge: {
+      fontSize: typography.fontSize.base[0],
+      lineHeight: typography.fontSize.base[1].lineHeight,
+      fontWeight: typography.fontWeight.normal,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    bodyMedium: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.fontSize.sm[1].lineHeight,
+      fontWeight: typography.fontWeight.normal,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    bodySmall: {
+      fontSize: typography.fontSize.xs[0],
+      lineHeight: typography.fontSize.xs[1].lineHeight,
+      fontWeight: typography.fontWeight.normal,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    // Labels e anotações
+    labelLarge: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.fontSize.sm[1].lineHeight,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.wide,
+    },
+    
+    labelMedium: {
+      fontSize: typography.fontSize.xs[0],
+      lineHeight: typography.fontSize.xs[1].lineHeight,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.wide,
+    },
+    
+    labelSmall: {
+      fontSize: typography.fontSize['2xs'][0],
+      lineHeight: typography.fontSize['2xs'][1].lineHeight,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.wider,
+    },
+    
+    // Específicos para componentes
+    kpiValue: {
+      fontSize: typography.fontSize['2xl'][0],
+      lineHeight: typography.lineHeight.tight,
+      fontWeight: typography.fontWeight.bold,
+      letterSpacing: typography.letterSpacing.tight,
+    },
+    
+    kpiLabel: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.lineHeight.normal,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    tableHeader: {
+      fontSize: typography.fontSize.xs[0],
+      lineHeight: typography.lineHeight.tight,
+      fontWeight: typography.fontWeight.semibold,
+      letterSpacing: typography.letterSpacing.wide,
+      textTransform: 'uppercase' as const,
+    },
+    
+    tableCell: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.lineHeight.normal,
+      fontWeight: typography.fontWeight.normal,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    sidebarLabel: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.lineHeight.tight,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+    
+    buttonText: {
+      fontSize: typography.fontSize.sm[0],
+      lineHeight: typography.lineHeight.none,
+      fontWeight: typography.fontWeight.medium,
+      letterSpacing: typography.letterSpacing.normal,
+    },
+  },
 } as const
 
-// Espaçamento - compacto para alta densidade
+/**
+ * Buyer Spacing
+ * Sistema de espaçamento otimizado para alta densidade
+ */
 export const buyerSpacing = {
-  px: '1px',
-  0: '0px',
-  0.5: '0.125rem',
-  1: '0.25rem',
-  1.5: '0.375rem',
-  2: '0.5rem',
-  2.5: '0.625rem',
-  3: '0.75rem',
-  3.5: '0.875rem',
-  4: '1rem',
-  5: '1.25rem',
-  6: '1.5rem',
-  7: '1.75rem',
-  8: '2rem',
-  10: '2.5rem',
-  12: '3rem',
-  16: '4rem',
-  20: '5rem',
-  24: '6rem',
-  32: '8rem'
-} as const
-
-// Border Radius - clean e profissional
-export const buyerBorderRadius = {
-  none: '0px',
-  sm: '0.125rem',
-  DEFAULT: '0.25rem',
-  md: '0.375rem',
-  lg: '0.5rem',
-  xl: '0.75rem',
-  '2xl': '1rem',
-  full: '9999px'
-} as const
-
-// Sombras - discretas e funcionais
-export const buyerBoxShadow = {
-  sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-  DEFAULT: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-  md: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-  lg: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-  xl: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
-  inner: 'inset 0 2px 4px 0 rgb(0 0 0 / 0.06)',
-  outline: '0 0 0 3px rgb(37 99 235 / 0.1)'
-} as const
-
-// Grid e layout específicos - valores fixos para evitar referência circular
-export const buyerLayout = {
-  // Sidebar
-  sidebar: {
-    width: '256px',
-    widthCollapsed: '64px',
-    backgroundColor: '#1e293b'
-  },
+  // Baseado nos tokens foundation com otimizações para dashboard
+  ...spacing,
   
-  // Header
-  header: {
-    height: '64px',
-    backgroundColor: '#ffffff',
-    borderBottom: '1px solid #e2e8f0'
-  },
-  
-  // Content areas
-  content: {
-    maxWidth: '1400px',
-    padding: '1.5rem'
-  },
-  
-  // Cards e containers
-  card: {
-    padding: '1.5rem',
-    gap: buyerSpacing[4]
-  }
-} as const
-
-// Animações - rápidas e funcionais
-export const buyerAnimations = {
-  // Duração - mais rápidas para produtividade
-  duration: {
-    fast: '150ms',
-    normal: '200ms',
-    slow: '300ms'
-  },
-  
-  // Timing functions - sharp e responsivo
-  timingFunction: {
-    sharp: 'cubic-bezier(0.4, 0, 0.2, 1)',
-    standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
-    smooth: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-  },
-  
-  // Keyframes específicos
-  keyframes: {
-    'slide-in-left': {
-      '0%': {
-        opacity: '0',
-        transform: 'translateX(-8px)'
-      },
-      '100%': {
-        opacity: '1',
-        transform: 'translateX(0)'
-      }
+  // Espaçamentos específicos para componentes
+  component: {
+    // Padding interno
+    button: {
+      sm: spacing[2],      // 8px
+      md: spacing[3],      // 12px
+      lg: spacing[4],      // 16px
     },
-    'fade-in': {
-      '0%': { opacity: '0' },
-      '100%': { opacity: '1' }
+    input: {
+      x: spacing[3],       // 12px horizontal
+      y: spacing[2],       // 8px vertical
     },
-    'scale-in': {
-      '0%': {
-        opacity: '0',
-        transform: 'scale(0.95)'
-      },
-      '100%': {
-        opacity: '1',
-        transform: 'scale(1)'
-      }
-    }
-  }
-} as const
-
-// Componentes corporativos - tokens de alto nível
-export const buyerComponents = {
-  // Botões
-  button: {
-    primary: {
-      backgroundColor: '#2563eb',
-      backgroundHover: '#1d4ed8',
-      color: '#ffffff',
-      padding: '0.5rem 1rem',
-      borderRadius: '0.375rem',
-      fontSize: '0.875rem',
-      fontWeight: '500'
-    },
-    secondary: {
-      backgroundColor: 'transparent',
-      backgroundHover: '#f5f5f5',
-      color: '#404040',
-      border: `1px solid ${'#d4d4d4'}`
-    },
-    ghost: {
-      backgroundColor: 'transparent',
-      backgroundHover: '#f5f5f5',
-      color: '#525252'
-    }
-  },
-  
-  // Cards
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: '0.5rem',
-    boxShadow: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-    border: `1px solid ${'#e2e8f0'}`,
-    padding: '1.5rem'
-  },
-  
-  // Tables
-  table: {
-    header: {
-      backgroundColor: '#fafafa',
-      color: '#404040',
-      fontSize: '0.75rem',
-      fontWeight: '600',
-      padding: '0.5rem 0.75rem'
-    },
-    row: {
-      borderBottom: `1px solid ${'#e5e5e5'}`,
-      padding: '0.5rem 0.75rem',
-      fontSize: '0.875rem'
-    },
-    rowHover: {
-      backgroundColor: '#fafafa'
-    }
-  },
-  
-  // Forms
-  input: {
-    backgroundColor: '#ffffff',
-    border: `1px solid ${'#d4d4d4'}`,
-    borderFocus: '2px solid #2563eb',
-    borderRadius: '0.375rem',
-    padding: `${buyerSpacing[2]} ${buyerSpacing[3]}`,
-    fontSize: '0.875rem'
-  },
-  
-  // KPIs e métricas
-  kpi: {
     card: {
-      backgroundColor: '#ffffff',
-      border: `1px solid ${'#e5e5e5'}`,
-      borderRadius: '0.5rem',
-      padding: '1.25rem'
+      sm: spacing[4],      // 16px
+      md: spacing[6],      // 24px
+      lg: spacing[8],      // 32px
     },
-    value: {
-      fontSize: '1.5rem',
-      fontWeight: '700',
-      color: '#334155'
+    
+    // Gaps entre elementos
+    stack: {
+      xs: spacing[1],      // 4px
+      sm: spacing[2],      // 8px
+      md: spacing[4],      // 16px
+      lg: spacing[6],      // 24px
     },
-    label: {
-      fontSize: '0.875rem',
-      color: '#525252'
+    
+    // Layout específicos
+    sidebar: {
+      padding: spacing[4],     // 16px
+      itemGap: spacing[1],     // 4px
+      groupGap: spacing[6],    // 24px
     },
-    change: {
-      positive: {
-        color: '#16a34a',
-        backgroundColor: '#f0fdf4'
-      },
-      negative: {
-        color: '#dc2626',
-        backgroundColor: '#fef2f2'
-      }
-    }
+    
+    table: {
+      cellPadding: spacing[3], // 12px
+      headerPadding: spacing[2], // 8px
+    },
   },
-  
-  // Sidebar
-  sidebar: {
-    backgroundColor: '#1e293b',
-    width: buyerLayout.sidebar.width,
-    item: {
-      padding: '0.5rem 1rem',
-      color: '#d4d4d4',
-      colorActive: '#ffffff',
-      colorHover: '#e5e5e5',
-      backgroundActive: '#1d4ed8',
-      backgroundHover: 'rgba(255, 255, 255, 0.1)'
-    }
-  }
 } as const
 
-// Tema completo corporativo
+/**
+ * Buyer Border Radius
+ */
+export const buyerBorderRadius = {
+  ...borderRadius,
+  
+  // Arredondamentos específicos
+  component: {
+    button: borderRadius.md,     // 6px
+    input: borderRadius.md,      // 6px
+    card: borderRadius.lg,       // 8px
+    badge: borderRadius.full,    // 9999px
+    kpi: borderRadius.xl,        // 12px
+    modal: borderRadius['2xl'],  // 16px
+  },
+} as const
+
+/**
+ * Buyer Elevation
+ */
+export const buyerElevation = {
+  ...elevation,
+  
+  // Sombras específicas para componentes
+  component: {
+    card: elevation.sm,
+    cardHover: elevation.md,
+    cardPressed: elevation.xs,
+    
+    modal: elevation.xl,
+    dropdown: elevation.lg,
+    tooltip: elevation.md,
+    
+    kpi: elevation.sm,
+    kpiHover: elevation.md,
+    
+    button: elevation.xs,
+    buttonHover: elevation.sm,
+  },
+  
+  // Focus rings específicos
+  focus: {
+    primary: elevation.focus,
+    error: elevation.error,
+    warning: elevation.warning,
+    success: elevation.success,
+  },
+} as const
+
+/**
+ * Buyer Layout
+ * Definições de layout específicas para o contexto de compradores
+ */
+export const buyerLayout = {
+  // Sistema de grid base
+  grid: layout.grid,
+  breakpoints: layout.breakpoints,
+  container: layout.container,
+  zIndex: layout.zIndex,
+  
+  // Layout específicos do dashboard
+  dashboard: {
+    // Sidebar
+    sidebar: {
+      width: '280px',           // Largura expandida
+      widthCollapsed: '72px',   // Largura colapsada
+      backgroundColor: buyerColors.ui.background.sidebar,
+      borderColor: buyerColors.ui.border.primary,
+    },
+    
+    // Header
+    header: {
+      height: '72px',           // Altura otimizada
+      backgroundColor: buyerColors.ui.background.header,
+      borderColor: buyerColors.ui.border.primary,
+      boxShadow: elevation.sm,
+    },
+    
+    // Content area
+    content: {
+      maxWidth: layout.container.maxWidth['2xl'], // 1400px
+      padding: spacing[8],      // 32px
+      gap: spacing[8],          // 32px entre seções
+    },
+    
+    // Cards e widgets
+    card: {
+      minHeight: '120px',
+      padding: spacing[6],      // 24px
+      gap: spacing[4],          // 16px
+    },
+    
+    kpi: {
+      minHeight: '140px',
+      padding: spacing[6],      // 24px
+      gap: spacing[3],          // 12px
+    },
+    
+    // Tabelas
+    table: {
+      headerHeight: '48px',
+      rowHeight: '56px',
+      padding: spacing[3],      // 12px
+    },
+  },
+} as const
+
+/**
+ * Buyer Animations
+ * Animações otimizadas para produtividade
+ */
+export const buyerAnimations = {
+  ...animation,
+  
+  // Durações específicas para componentes
+  component: {
+    button: animation.duration.fast,      // 150ms
+    hover: animation.duration.fast,       // 150ms
+    focus: animation.duration.fastest,    // 100ms
+    modal: animation.duration.normal,     // 200ms
+    sidebar: animation.duration.normal,   // 200ms
+    tooltip: animation.duration.fast,     // 150ms
+  },
+  
+  // Transições específicas
+  transition: {
+    smooth: `all ${animation.duration.normal} ${animation.timingFunction.easeInOut}`,
+    fast: `all ${animation.duration.fast} ${animation.timingFunction.easeOut}`,
+    colors: `color ${animation.duration.fast} ${animation.timingFunction.easeOut}, background-color ${animation.duration.fast} ${animation.timingFunction.easeOut}`,
+    transform: `transform ${animation.duration.fast} ${animation.timingFunction.easeOut}`,
+  },
+} as const
+
+/**
+ * Buyer Components
+ * Tokens completos para componentes específicos
+ */
+export const buyerComponents = {
+  // Derivados dos tokens semânticos com otimizações específicas
+  ...components,
+  
+  // Componentes específicos do dashboard
+  dashboard: {
+    kpi: {
+      default: {
+        backgroundColor: buyerColors.ui.surface.kpi,
+        borderColor: buyerColors.ui.border.primary,
+        borderRadius: buyerBorderRadius.component.kpi,
+        boxShadow: buyerElevation.component.kpi,
+        padding: buyerSpacing.component.card.md,
+        
+        hover: {
+          boxShadow: buyerElevation.component.kpiHover,
+          transform: 'translateY(-1px)',
+        },
+      },
+      
+      value: {
+        ...buyerTypography.semantic.kpiValue,
+        color: buyerColors.text.kpiValue,
+      },
+      
+      label: {
+        ...buyerTypography.semantic.kpiLabel,
+        color: buyerColors.text.kpiLabel,
+      },
+    },
+    
+    table: {
+      container: {
+        backgroundColor: buyerColors.ui.background.table,
+        borderColor: buyerColors.ui.border.primary,
+        borderRadius: buyerBorderRadius.component.card,
+        boxShadow: buyerElevation.component.card,
+        overflow: 'hidden',
+      },
+      
+      header: {
+        ...buyerTypography.semantic.tableHeader,
+        backgroundColor: buyerColors.ui.background.tableHeader,
+        color: buyerColors.text.tableHeader,
+        borderColor: buyerColors.ui.border.primary,
+        padding: `${buyerSpacing.component.table.headerPadding} ${buyerSpacing.component.table.cellPadding}`,
+      },
+      
+      cell: {
+        ...buyerTypography.semantic.tableCell,
+        color: buyerColors.text.tableCell,
+        padding: `${buyerSpacing.component.table.cellPadding} ${buyerSpacing.component.table.cellPadding}`,
+        borderColor: buyerColors.ui.border.primary,
+      },
+      
+      row: {
+        hover: {
+          backgroundColor: buyerColors.ui.background.hover,
+        },
+        
+        selected: {
+          backgroundColor: buyerColors.ui.background.selected,
+        },
+      },
+    },
+    
+    sidebar: {
+      container: {
+        backgroundColor: buyerColors.ui.background.sidebar,
+        borderColor: buyerColors.ui.border.primary,
+        width: buyerLayout.dashboard.sidebar.width,
+      },
+      
+      item: {
+        default: {
+          ...buyerTypography.semantic.sidebarLabel,
+          color: buyerColors.text.sidebarLabel,
+          padding: `${buyerSpacing.component.stack.sm} ${buyerSpacing.component.sidebar.padding}`,
+          borderRadius: buyerBorderRadius.md,
+          transition: buyerAnimations.transition.smooth,
+        },
+        
+        hover: {
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          color: buyerColors.text.sidebarActive,
+        },
+        
+        active: {
+          backgroundColor: buyerColors.brand.primary[500],
+          color: buyerColors.text.sidebarActive,
+          fontWeight: buyerTypography.fontWeight.semibold,
+        },
+      },
+      
+      group: {
+        gap: buyerSpacing.component.sidebar.groupGap,
+        padding: buyerSpacing.component.sidebar.padding,
+      },
+    },
+    
+    header: {
+      container: {
+        backgroundColor: buyerColors.ui.background.header,
+        borderColor: buyerColors.ui.border.primary,
+        height: buyerLayout.dashboard.header.height,
+        boxShadow: buyerElevation.component.card,
+        padding: `0 ${buyerSpacing.component.card.md}`,
+      },
+      
+      breadcrumb: {
+        ...buyerTypography.semantic.bodyMedium,
+        color: buyerColors.text.secondary,
+      },
+      
+      title: {
+        ...buyerTypography.semantic.heading2,
+        color: buyerColors.text.primary,
+      },
+    },
+  },
+} as const
+
+/**
+ * Complete Buyer Theme
+ * Tema completo consolidado com todos os tokens
+ */
 export const buyerTheme = {
+  // Design tokens base
   colors: buyerColors,
   gradients: buyerGradients,
   typography: buyerTypography,
   spacing: buyerSpacing,
   borderRadius: buyerBorderRadius,
-  boxShadow: buyerBoxShadow,
+  elevation: buyerElevation,
   layout: buyerLayout,
   animations: buyerAnimations,
-  components: buyerComponents
+  components: buyerComponents,
+  
+  // Utilitários para uso em componentes
+  utils: {
+    // Helper para criar variantes de cor
+    createColorVariant: (baseColor: string, opacity = 1) => {
+      return opacity === 1 ? baseColor : `${baseColor}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`
+    },
+    
+    // Helper para criar transições
+    createTransition: (properties: string[], duration = animation.duration.normal) => {
+      return properties.map(prop => `${prop} ${duration} ${animation.timingFunction.easeInOut}`).join(', ')
+    },
+    
+    // Helper para calcular contraste
+    getContrastColor: (background: 'light' | 'dark') => {
+      return background === 'light' ? buyerColors.text.primary : buyerColors.text.inverse
+    },
+  },
 } as const
+
+// Export individual modules for tree-shaking
+export {
+  foundations,
+  semanticTokens,
+}
 
 export default buyerTheme
